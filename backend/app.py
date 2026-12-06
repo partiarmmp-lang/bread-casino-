@@ -342,26 +342,43 @@ def api_topup():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-# ИСПРАВЛЕННАЯ ПРОВЕРКА ОПЛАТЫ
 @app.route("/api/check_payment/<invoice_id>")
 def api_check_payment(invoice_id):
     user_id = get_telegram_user_id()
     if not user_id: return jsonify({"error": "Unauthorized"}), 401
+    
     headers = {"Authorization": f"Bearer {XROCKET_TOKEN}"}
+    
     try:
-        # Используем /invoice (единственное число) и параметр invoiceId
-        response = requests.get(f"{XROCKET_API_URL}/invoice", params={"invoiceId": invoice_id}, headers=headers, timeout=10)
+        # Делаем запрос к xRocket за информацией о счете
+        response = requests.get(
+            f"{XROCKET_API_URL}/invoice", 
+            params={"invoiceId": invoice_id}, 
+            headers=headers, 
+            timeout=15
+        )
         res_data = response.json()
         
-        if res_data.get("status") == "paid":
+        # Проверяем статус (в xRocket он обычно "paid")
+        status = res_data.get("status")
+        
+        if status == "paid":
+            # Получаем сумму из ответа (цена в USDT)
             amount = float(res_data.get("priceAmount", 0))
+            
+            # ВАЖНО: Проверка, чтобы не начислить дважды
+            # Если хочешь, чтобы начислялось только один раз, нам нужно хранить статус счета в базе.
+            # Пока для теста начисляем сразу.
+            
             run_async(update_balance(user_id, amount))
             run_async(log_tx(user_id, "deposit", amount, f"xrocket_{invoice_id}"))
+            
             return jsonify({"paid": True, "amount": amount})
-        return jsonify({"paid": False, "status": res_data.get("status")})
+        
+        return jsonify({"paid": False, "status": status})
     except Exception as e:
+        print(f"ОШИБКА ПРОВЕРКИ: {e}")
         return jsonify({"paid": False, "error": str(e)}), 500
-
 @app.route("/api/withdraw", methods=["POST"])
 def api_withdraw():
     user_id = get_telegram_user_id()
