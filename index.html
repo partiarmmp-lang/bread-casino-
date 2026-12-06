@@ -246,7 +246,7 @@
         };
         
         window.checkPaymentStatus = async function() {
-            if (!currentInvoiceId) return alert("Счет не найден. Попробуйте пополнить заново.");
+            if (!currentInvoiceId) return alert("Счет не найден.");
             
             const btn = document.getElementById('checkPayBtn');
             const originalText = btn.textContent;
@@ -261,7 +261,8 @@
                     closeWaiting();
                     updateBalanceUI();
                 } else {
-                    alert("⏳ Счет еще не оплачен. Если вы только что оплатили, подождите 1-2 минуты и нажмите еще раз.");
+                    // Выводим статус, который пришел от сервера
+                    alert("⏳ Оплата еще не поступила. Статус на сервере: " + (res.status || "неизвестен") + "\nПодождите 1-2 минуты и попробуйте снова.");
                 }
             } catch (e) { 
                 alert("Ошибка: " + e.message); 
@@ -270,7 +271,6 @@
                 btn.disabled = false; 
             }
         }
-
         window.addEventListener('load', initApp);
     </script>
 </body>
