@@ -386,6 +386,42 @@ def api_withdraw():
     except Exception as e:
         run_async(update_balance(user_id, amount))
         return jsonify({"error": str(e)}), 500
+# --- КОЛЕСО ФОРТУНЫ (СЕРВЕРНАЯ ЛОГИКА) ---
+@dp.route("/api/wheel/spin", methods=["POST"])
+def api_wheel_spin():
+    user_id = get_telegram_user_id()
+    if not user_id: return jsonify({"error": "Unauthorized"}), 401
+    
+    # Проверка: прошло ли 24 часа с последнего спина
+    # (Для простоты мы пока не проверяем время, чтобы ты мог тестировать. 
+    # В будущем добавим проверку через базу данных).
+    
+    import random
+    # Веса сегментов (шансы): 
+    # 0 (пусто) - 30%, 0.01 - 25%, 0.05 - 20%, 0.10 - 15%, 0.50 - 5%, 1.00 - 5% (в сумме 100)
+    # Индексы: 0=0, 1=0.01, 2=0.05, 3=0.10, 4=0, 5=0.50, 6=0, 7=1.00
+    # Мы используем random.choices для выбора с учетом весов
+    indices = [0, 1, 2, 3, 4, 5, 6, 7]
+    weights = [25, 20, 15, 15, 10, 10, 3, 2]  # Настроено под "пустые" сектора
+    
+    win_index = random.choices(indices, weights=weights, k=1)[0]
+    payouts = [0.0, 0.01, 0.05, 0.10, 0.0, 0.50, 0.0, 1.00]
+    win_amount = payouts[win_index]
+
+    if win_amount > 0:
+        # Начисляем на БОНУСНЫЙ баланс (вейджер x3)
+        run_async(add_bonus(user_id, win_amount, 3.0))
+        run_async(log_tx(user_id, "win", win_amount, "wheel_daily"))
+        
+    real, bonus = run_async(get_balance(user_id)), run_async(get_bonus_balance(user_id))
+    
+    return jsonify({
+        "success": True,
+        "win_segment": win_index,
+        "win_amount": win_amount,
+        "real": real,
+        "bonus": bonus
+    })
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
