@@ -246,15 +246,29 @@
         };
         
         window.checkPaymentStatus = async function() {
-            if (!currentInvoiceId) return;
+            if (!currentInvoiceId) return alert("Счет не найден. Попробуйте пополнить заново.");
+            
             const btn = document.getElementById('checkPayBtn');
-            btn.textContent = "Проверяем..."; btn.disabled = true;
+            const originalText = btn.textContent;
+            btn.textContent = "Проверяем..."; 
+            btn.disabled = true;
+            
             try {
                 const res = await apiRequest('/api/check_payment/' + currentInvoiceId);
-                if (res.paid) { alert("🎉 Оплата получена!"); closeWaiting(); updateBalanceUI(); }
-                else { alert("Счет еще не оплачен."); }
-            } catch (e) { alert("Ошибка: " + e.message); } 
-            finally { btn.textContent = "✅ Я оплатил"; btn.disabled = false; }
+                
+                if (res.paid) {
+                    alert("🎉 Оплата получена! Баланс зачислен.");
+                    closeWaiting();
+                    updateBalanceUI();
+                } else {
+                    alert("⏳ Счет еще не оплачен. Если вы только что оплатили, подождите 1-2 минуты и нажмите еще раз.");
+                }
+            } catch (e) { 
+                alert("Ошибка: " + e.message); 
+            } finally { 
+                btn.textContent = originalText; 
+                btn.disabled = false; 
+            }
         }
 
         window.addEventListener('load', initApp);
