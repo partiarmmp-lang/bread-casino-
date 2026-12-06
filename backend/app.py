@@ -386,42 +386,77 @@ def api_withdraw():
     except Exception as e:
         run_async(update_balance(user_id, amount))
         return jsonify({"error": str(e)}), 500
-# --- КОЛЕСО ФОРТУНЫ (СЕРВЕРНАЯ ЛОГИКА) ---
-@dp.route("/api/wheel/spin", methods=["POST"])
+# ==================== КОЛЕСО ФОРТУНЫ ====================
+
+@app.route("/api/wheel/spin", methods=["POST"])
 def api_wheel_spin():
     user_id = get_telegram_user_id()
-    if not user_id: return jsonify({"error": "Unauthorized"}), 401
+    if not user_id: 
+        return jsonify({"error": "Unauthorized"}), 401
     
-    # Проверка: прошло ли 24 часа с последнего спина
-    # (Для простоты мы пока не проверяем время, чтобы ты мог тестировать. 
-    # В будущем добавим проверку через базу данных).
-    
-    import random
-    # Веса сегментов (шансы): 
-    # 0 (пусто) - 30%, 0.01 - 25%, 0.05 - 20%, 0.10 - 15%, 0.50 - 5%, 1.00 - 5% (в сумме 100)
-    # Индексы: 0=0, 1=0.01, 2=0.05, 3=0.10, 4=0, 5=0.50, 6=0, 7=1.00
-    # Мы используем random.choices для выбора с учетом весов
-    indices = [0, 1, 2, 3, 4, 5, 6, 7]
-    weights = [25, 20, 15, 15, 10, 10, 3, 2]  # Настроено под "пустые" сектора
-    
-    win_index = random.choices(indices, weights=weights, k=1)[0]
-    payouts = [0.0, 0.01, 0.05, 0.10, 0.0, 0.50, 0.0, 1.00]
-    win_amount = payouts[win_index]
+    # Проверяем, прошло ли 24 часа
+    async def check_and_spin():
+        pool = await get_pool()
+        async with pool.acquire() as db:
+            row = await db.fetchrow("SELECT last_wheel_spin FROM users WHERE user_id = $1", int(user_id))
+            
+            now = datetime.datetime.now()
+            if row and row['last_wheel_spin']:
+                last_spin = row['last_wheel_spin']
+                if isinstance(last_spin, str):
+                    last_spin = datetime.datetime.fromisoformat(last_spin)
+                # Если прошло меньше 24 часов, возвращаем ошибку
+                if (now - last_spin).total_seconds() < 86400:
+                    return {"error": "Следующий спин доступен через 24 часа!"}
+            
+            # Генерируем результат
+            import random
+            # Индексы: 0=0, 1=0.01, 2=0.05, 3=0.10, 4=0, 5=0.50, 6=0, 7=1.00
+            # Веса: пустые (0) выпадают чаще (суммарно ~35%)
+            indices = [0, 1, 2, 3, 4, 5, 6, 7]
+            weights = [25, 20, 15, 15, 10, 10, 3, 2]
+            
+            win_index = random.choices(indices, weights=weights, k=1)[0]
+            payouts = [0.0, 0.01, 0.05, 0.10, 0.0, 0.50, 0.0, 1.00]
+            win_amount = payouts[win_index]
 
-    if win_amount > 0:
-        # Начисляем на БОНУСНЫЙ баланс (вейджер x3)
-        run_async(add_bonus(user_id, win_amount, 3.0))
-        run_async(log_tx(user_id, "win", win_amount, "wheel_daily"))
-        
-    real, bonus = run_async(get_balance(user_id)), run_async(get_bonus_balance(user_id))
-    
-    return jsonify({
-        "success": True,
-        "win_segment": win_index,
-        "win_amount": win_amount,
-        "real": real,
-        "bonus": bonus
-    })
+            # Обновляем время последнего спина
+            await db.execute("UPDATE users SET last_wheel_spin = $1 WHERE user_id = $2", now, int(user_id))
+            
+            # Если выиграли — начисляем на бонусный баланс
+            if win_amount > 0:
+                await db.execute("INSERT INTO users (user_id, balance) VALUES ($1, 0.0) ON CONFLICT DO NOTHING", int(user_id))
+                await db.execute(
+                    "UPDATE users SET bonus_balance = bonus_balance + $1, wager_required = wager_required + $2 WHERE user_id = $3",
+                    win_amount, win_amount * 3.0, int(user_id)
+                )
+                # Логируем транзакцию
+                await db.execute(
+                    "INSERT INTO transactions (user_id, type, amount, meta) VALUES ($1, $2, $3, $4)",
+                    int(user_id), "win", win_amount, "wheel_daily"
+                )
+            
+            # Получаем обновленный баланс
+            bal_row = await db.fetchrow("SELECT balance, bonus_balance FROM users WHERE user_id = $1", int(user_id))
+            real = bal_row['balance'] if bal_row else 0.0
+            bonus = bal_row['bonus_balance'] if bal_row else 0.0
+            
+            return {
+                "success": True,
+                "win_segment": win_index,
+                "win_amount": win_amount,
+                "real": real,
+                "bonus": bonus
+            }
+
+    try:
+        result = run_async(check_and_spin())
+        if "error" in result:
+            return jsonify(result), 400
+        return jsonify(result)
+    except Exception as e:
+        print(f"ОШИБКА КОЛЕСА: {e}")
+        return jsonify({"error": str(e)}), 500
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
