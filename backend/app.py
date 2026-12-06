@@ -350,32 +350,33 @@ def api_check_payment(invoice_id):
     headers = {"Authorization": f"Bearer {XROCKET_TOKEN}"}
     
     try:
-        # Делаем запрос к xRocket за информацией о счете
-        response = requests.get(
-            f"{XROCKET_API_URL}/invoice", 
-            params={"invoiceId": invoice_id}, 
-            headers=headers, 
-            timeout=15
-        )
+        # Запрос к xRocket
+        response = requests.get(f"{XROCKET_API_URL}/invoice", params={"invoiceId": invoice_id}, headers=headers, timeout=15)
         res_data = response.json()
         
-        # Проверяем статус (в xRocket он обычно "paid")
-        status = res_data.get("status")
+        # ВЫВОДИМ ОТВЕТ В ЛОГИ RENDER, ЧТОБЫ ПОНЯТЬ, ЧТО ОТВЕЧАЕТ xROCKET
+        print(f"=== ПРОВЕРКА СЧЕТА {invoice_id} ===")
+        print(res_data)
         
+        # xRocket может возвращать статус в разных полях, проверяем оба варианта
+        status = res_data.get("status")
+        if not status and "data" in res_data:
+             status = res_data["data"].get("status")
+             
+        # Проверяем, оплачен ли
         if status == "paid":
-            # Получаем сумму из ответа (цена в USDT)
+            # Берем сумму
             amount = float(res_data.get("priceAmount", 0))
-            
-            # ВАЖНО: Проверка, чтобы не начислить дважды
-            # Если хочешь, чтобы начислялось только один раз, нам нужно хранить статус счета в базе.
-            # Пока для теста начисляем сразу.
-            
+            if amount == 0 and "data" in res_data:
+                amount = float(res_data["data"].get("priceAmount", 0))
+                
+            # Начисляем баланс
             run_async(update_balance(user_id, amount))
             run_async(log_tx(user_id, "deposit", amount, f"xrocket_{invoice_id}"))
             
             return jsonify({"paid": True, "amount": amount})
         
-        return jsonify({"paid": False, "status": status})
+        return jsonify({"paid": False, "status": status if status else "unknown"})
     except Exception as e:
         print(f"ОШИБКА ПРОВЕРКИ: {e}")
         return jsonify({"paid": False, "error": str(e)}), 500
