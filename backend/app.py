@@ -394,59 +394,54 @@ def api_wheel_spin():
     if not user_id: 
         return jsonify({"error": "Unauthorized"}), 401
     
-    # Проверяем, прошло ли 24 часа
+    import datetime
+
     async def check_and_spin():
         pool = await get_pool()
         async with pool.acquire() as db:
+            # Получаем время последнего спина
             row = await db.fetchrow("SELECT last_wheel_spin FROM users WHERE user_id = $1", int(user_id))
-            
             now = datetime.datetime.now()
+            
+            # Проверка 24 часа
             if row and row['last_wheel_spin']:
                 last_spin = row['last_wheel_spin']
                 if isinstance(last_spin, str):
                     last_spin = datetime.datetime.fromisoformat(last_spin)
-                # Если прошло меньше 24 часов, возвращаем ошибку
                 if (now - last_spin).total_seconds() < 86400:
                     return {"error": "Следующий спин доступен через 24 часа!"}
             
-            # Генерируем результат
+            # Генерация
             import random
-            # Индексы: 0=0, 1=0.01, 2=0.05, 3=0.10, 4=0, 5=0.50, 6=0, 7=1.00
-            # Веса: пустые (0) выпадают чаще (суммарно ~35%)
             indices = [0, 1, 2, 3, 4, 5, 6, 7]
-            weights = [25, 20, 15, 15, 10, 10, 3, 2]
-            
+            weights = [25, 20, 15, 15, 10, 10, 3, 2] 
             win_index = random.choices(indices, weights=weights, k=1)[0]
             payouts = [0.0, 0.01, 0.05, 0.10, 0.0, 0.50, 0.0, 1.00]
             win_amount = payouts[win_index]
 
-            # Обновляем время последнего спина
+            # Записываем время спина
             await db.execute("UPDATE users SET last_wheel_spin = $1 WHERE user_id = $2", now, int(user_id))
             
-            # Если выиграли — начисляем на бонусный баланс
+            # Начисляем на бонусный баланс
             if win_amount > 0:
                 await db.execute("INSERT INTO users (user_id, balance) VALUES ($1, 0.0) ON CONFLICT DO NOTHING", int(user_id))
                 await db.execute(
                     "UPDATE users SET bonus_balance = bonus_balance + $1, wager_required = wager_required + $2 WHERE user_id = $3",
                     win_amount, win_amount * 3.0, int(user_id)
                 )
-                # Логируем транзакцию
                 await db.execute(
                     "INSERT INTO transactions (user_id, type, amount, meta) VALUES ($1, $2, $3, $4)",
                     int(user_id), "win", win_amount, "wheel_daily"
                 )
             
-            # Получаем обновленный баланс
             bal_row = await db.fetchrow("SELECT balance, bonus_balance FROM users WHERE user_id = $1", int(user_id))
-            real = bal_row['balance'] if bal_row else 0.0
-            bonus = bal_row['bonus_balance'] if bal_row else 0.0
             
             return {
                 "success": True,
                 "win_segment": win_index,
                 "win_amount": win_amount,
-                "real": real,
-                "bonus": bonus
+                "real": bal_row['balance'] if bal_row else 0.0,
+                "bonus": bal_row['bonus_balance'] if bal_row else 0.0
             }
 
     try:
