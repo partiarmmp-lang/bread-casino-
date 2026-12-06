@@ -219,9 +219,17 @@ async def transfer_between_users(from_id, to_id, amount: float) -> bool:
     async with pool.acquire() as db:
         await db.execute("INSERT INTO users (user_id, balance) VALUES ($1, 0.0) ON CONFLICT DO NOTHING", _uid(user_id))
         row = await db.fetchrow("SELECT referrer_id FROM users WHERE user_id = $1", _uid(user_id))
-        if row and row['referrer_id']: return False
+        if row and row['referrer_id']: 
+            return False
         lvl2_id, lvl3_id = None, None
         r = await db.fetchrow("SELECT referrer_id FROM users WHERE user_id = $1", _uid(lvl1_id))
+        if r and r['referrer_id']:
+            lvl2_id = r['referrer_id']
+            r2 = await db.fetchrow("SELECT referrer_id FROM users WHERE user_id = $1", _uid(lvl2_id))
+            if r2 and r2['referrer_id']: 
+                lvl3_id = r2['referrer_id']
+        await db.execute("UPDATE users SET referrer_id = $1, referrer_lvl2 = $2, referrer_lvl3 = $3 WHERE user_id = $4", _uid(lvl1_id), lvl2_id, lvl3_id, _uid(user_id))
+        return True
         if r and r['referrer_id']:
             lvl2_id = r['referrer_id']
             r2 = await db.fetchrow("SELECT referrer_id FROM users WHERE user_id = $1", _uid(lvl2_id))
