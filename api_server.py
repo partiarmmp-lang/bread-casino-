@@ -33,26 +33,69 @@ def run_async(coro):
     finally:
         loop.close()
 
+# ===================== SETTINGS =====================
 XROCKET_TOKEN = os.getenv("XROCKET_TOKEN") or "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhcHBJZCI6IjMwNzM2MiIsImp0aSI6ImFwcDozMDczNjI6MDMxZTFiN2ItMjhiOC00ZDAyLTg4NDQtMGQ3ZWIzZGFkYWRmIiwiaWF0IjoxNzk1NjMzNzM5fQ.HSvP8dN1YgG1CBphht2w1f7co0J-PlEvvxn2nQ_MLWA"
-INVOICE_FILE = "/tmp/bread_invoices.json"
 
-def load_invoices():
+# Твои адреса
+USDT_ADDRESS = "0xe5AaBd63271Eb0C6Ce5ef0Ade81d31459B1Fc307"  # Trust USDT (EVM)
+USDT_NETWORK = "ERC20"  # если у тебя BEP20 — поменяй на BEP20
+TON_ADDRESS = "UQATeZAQnmfcGoDFTtXJVY_KcVt2rME9ebYV2vU4mxZ8_uYO"  # TON / gram
+
+ADMIN_SECRET = os.getenv("ADMIN_SECRET") or "bread_admin_change_me_123"
+BOT_TOKEN = os.getenv("BOT_TOKEN") or ""  # токен бота для уведомлений тебе
+ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID") or ""  # твой telegram id для алертов
+
+INVOICE_FILE = "/tmp/bread_invoices.json"
+MANUAL_FILE = "/tmp/bread_manual_deposits.json"
+
+def load_json(path):
     try:
-        if os.path.exists(INVOICE_FILE):
-            with open(INVOICE_FILE, "r") as f:
+        if os.path.exists(path):
+            with open(path, "r") as f:
                 return json.load(f)
     except Exception:
         pass
     return {}
 
-def save_invoices(data):
+def save_json(path, data):
     try:
-        with open(INVOICE_FILE, "w") as f:
+        with open(path, "w") as f:
             json.dump(data, f)
     except Exception:
         pass
 
-INVOICES = load_invoices()
+INVOICES = load_json(INVOICE_FILE)
+MANUAL = load_json(MANUAL_FILE)
+
+def notify_admin(text):
+    if not BOT_TOKEN or not ADMIN_CHAT_ID:
+        return
+    try:
+        requests.post(
+            f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
+            json={"chat_id": ADMIN_CHAT_ID, "text": text[:3500]},
+            timeout=10,
+        )
+    except Exception:
+        pass
+
+def get_ton_usdt_rate():
+    try:
+        r = requests.get(
+            "https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd",
+            timeout=10,
+        )
+        return float(r.json()["the-open-network"]["usd"])
+    except Exception:
+        return 5.0  # запасной курс, если API недоступен
+
+def credit_user(user_id, amount, meta="deposit"):
+    run_async(init_db())
+    run_async(update_balance(user_id, float(amount)))
+    try:
+        run_async(log_tx(user_id, "deposit", float(amount), meta))
+    except Exception:
+        pass
 
 def _extract_pay_url(obj):
     if not isinstance(obj, dict):
@@ -79,7 +122,6 @@ def create_xrocket_invoice(user_id, amount):
     client_id = f"bread_{user_id}_{uuid.uuid4().hex[:10]}"
     errors = []
 
-    # Legacy
     try:
         r = requests.post(
             "https://pay.xrocket.tg/tg-invoices",
@@ -104,14 +146,13 @@ def create_xrocket_invoice(user_id, amount):
             invoice_id = str(inv.get("id") or inv.get("invoiceId") or client_id)
             pay_url = _extract_pay_url(inv) or _extract_pay_url(data)
             if pay_url:
-                return invoice_id, pay_url, "legacy"
-            errors.append(f"legacy no url: {str(data)[:180]}")
+                return invoice_id, pay_url
+            errors.append(f"legacy no url: {str(data)[:160]}")
         else:
-            errors.append(f"legacy {r.status_code}: {str(data)[:180]}")
+            errors.append(f"legacy {r.status_code}: {str(data)[:160]}")
     except Exception as e:
         errors.append(f"legacy: {e}")
 
-    # New
     try:
         r = requests.post(
             "https://pay.api.xrocket.exchange/api/v1/invoices",
@@ -137,20 +178,16 @@ def create_xrocket_invoice(user_id, amount):
             invoice_id = str(inv.get("id") or inv.get("invoiceId") or client_id)
             pay_url = _extract_pay_url(inv) or _extract_pay_url(data)
             if pay_url:
-                return invoice_id, pay_url, "new"
-            errors.append(f"new no url: {str(data)[:180]}")
+                return invoice_id, pay_url
+            errors.append(f"new no url: {str(data)[:160]}")
         else:
-            errors.append(f"new {r.status_code}: {str(data)[:180]}")
+            errors.append(f"new {r.status_code}: {str(data)[:160]}")
     except Exception as e:
         errors.append(f"new: {e}")
 
     raise Exception(" | ".join(errors)[:500])
 
 def check_invoice_status(invoice_id):
-    """
-    Возвращает: paid(bool), raw_info(str), source(str)
-    """
-    # Legacy
     try:
         r = requests.get(
             f"https://pay.xrocket.tg/tg-invoices/{invoice_id}",
@@ -163,24 +200,14 @@ def check_invoice_status(invoice_id):
             status = str(inv.get("status") or inv.get("state") or "").lower()
             payments = inv.get("payments") or []
             paid_amount = float(inv.get("paidAmount") or inv.get("totalPaid") or 0)
-            activations = inv.get("totalActivations") or inv.get("activations") or 0
-            paid = False
-            if inv.get("paid") is True:
-                paid = True
-            if status in ("paid", "completed", "success", "done"):
-                paid = True
+            paid = inv.get("paid") is True or status in ("paid", "completed", "success", "done")
             if isinstance(payments, list) and len(payments) > 0:
                 paid = True
             if paid_amount > 0:
                 paid = True
-            if isinstance(activations, (int, float)) and activations > 0:
-                paid = True
-            return paid, f"legacy status={status} payments={len(payments) if isinstance(payments, list) else payments} paidAmount={paid_amount}", "legacy"
-        return False, f"legacy http {r.status_code}", "legacy"
-    except Exception as e:
-        legacy_err = str(e)
-
-    # New
+            return paid, f"legacy status={status}"
+    except Exception:
+        pass
     try:
         r = requests.get(
             f"https://pay.api.xrocket.exchange/api/v1/invoices/{invoice_id}",
@@ -192,37 +219,15 @@ def check_invoice_status(invoice_id):
             inv = data.get("data") or data
             status = str(inv.get("status") or inv.get("state") or "").lower()
             payments = inv.get("payments") or []
-            paid = False
-            if inv.get("paid") is True:
-                paid = True
-            if status in ("paid", "completed", "success", "done"):
-                paid = True
+            paid = inv.get("paid") is True or status in ("paid", "completed", "success", "done")
             if isinstance(payments, list) and len(payments) > 0:
                 paid = True
-            return paid, f"new status={status} payments={len(payments) if isinstance(payments, list) else payments}", "new"
-        return False, f"new http {r.status_code}", "new"
+            return paid, f"new status={status}"
     except Exception as e:
-        return False, f"legacy_err={legacy_err if 'legacy_err' in dir() else ''} new_err={e}", "none"
+        return False, str(e)
+    return False, "not paid"
 
-def credit_invoice(invoice_id):
-    inv = INVOICES.get(str(invoice_id))
-    if not inv:
-        return False, "invoice not found on server"
-    if inv.get("paid"):
-        return True, "already credited"
-    try:
-        run_async(init_db())
-        run_async(update_balance(inv["user_id"], float(inv["amount"])))
-        try:
-            run_async(log_tx(inv["user_id"], "deposit", float(inv["amount"]), "xrocket"))
-        except Exception:
-            pass
-        inv["paid"] = True
-        INVOICES[str(invoice_id)] = inv
-        save_invoices(INVOICES)
-        return True, "credited"
-    except Exception as e:
-        return False, f"db error: {e}"
+# ===================== ROUTES =====================
 
 @app.route("/")
 def root():
@@ -265,6 +270,22 @@ def api_register():
     except Exception as e:
         return jsonify({"success": False, "error": str(e)})
 
+@app.route("/api/deposit_info", methods=["GET", "OPTIONS"])
+def deposit_info():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    rate = get_ton_usdt_rate()
+    return jsonify({
+        "usdt_address": USDT_ADDRESS,
+        "usdt_network": USDT_NETWORK,
+        "ton_address": TON_ADDRESS,
+        "ton_usdt_rate": rate,
+        "min_usdt": 1,
+        "min_ton": 0.5,
+        "note_usdt": "Переводи USDT на адрес. В memo/comment — свой Telegram ID.",
+        "note_ton": "Переводи TON на адрес. На баланс зачислится USDT по курсу CoinGecko.",
+    })
+
 @app.route("/api/topup", methods=["GET", "POST", "OPTIONS"])
 @app.route("/api/deposit", methods=["GET", "POST", "OPTIONS"])
 def api_topup():
@@ -282,21 +303,20 @@ def api_topup():
     if amount < 0.05:
         return jsonify({"error": "Минимум 0.05 USDT"}), 400
     try:
-        invoice_id, pay_url, source = create_xrocket_invoice(user_id, amount)
+        invoice_id, pay_url = create_xrocket_invoice(user_id, amount)
         INVOICES[str(invoice_id)] = {
             "user_id": str(user_id),
             "amount": float(amount),
             "paid": False,
             "created": time.time(),
-            "source": source,
         }
-        save_invoices(INVOICES)
+        save_json(INVOICE_FILE, INVOICES)
         return jsonify({
             "success": True,
+            "method": "xrocket",
             "pay_url": pay_url,
             "invoice_id": str(invoice_id),
             "amount": amount,
-            "source": source,
         })
     except Exception as e:
         return jsonify({"error": f"XRocket: {e}"}), 500
@@ -305,37 +325,155 @@ def api_topup():
 def api_check_payment(invoice_id):
     if request.method == "OPTIONS":
         return ("", 200)
-
     inv = INVOICES.get(str(invoice_id))
-
-    # Уже зачисляли
     if inv and inv.get("paid"):
         return jsonify({"paid": True, "amount": inv.get("amount"), "msg": "already credited"})
-
-    paid, info, source = check_invoice_status(invoice_id)
-
+    paid, info = check_invoice_status(invoice_id)
     if not paid:
-        return jsonify({
-            "paid": False,
-            "info": info,
-            "source": source,
-            "has_local": bool(inv),
-        })
-
-    # Оплачено
+        return jsonify({"paid": False, "info": info, "has_local": bool(inv)})
     if inv:
-        ok, msg = credit_invoice(invoice_id)
-        if ok:
-            return jsonify({"paid": True, "amount": inv.get("amount"), "msg": msg, "info": info})
-        return jsonify({"paid": True, "error_credit": msg, "info": info}), 500
+        try:
+            credit_user(inv["user_id"], inv["amount"], "xrocket")
+            inv["paid"] = True
+            INVOICES[str(invoice_id)] = inv
+            save_json(INVOICE_FILE, INVOICES)
+            return jsonify({"paid": True, "amount": inv["amount"], "msg": "credited"})
+        except Exception as e:
+            return jsonify({"paid": True, "error_credit": str(e)}), 500
+    return jsonify({"paid": True, "error_credit": "invoice lost after restart", "info": info})
 
-    # Оплачено в XRocket, но локального счёта нет (после рестарта Render)
+@app.route("/api/manual_deposit", methods=["POST", "OPTIONS"])
+def manual_deposit():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    user_id = data.get("user_id") or request.args.get("user_id")
+    method = (data.get("method") or "usdt").lower()  # usdt | ton
+    amount = float(data.get("amount", 0) or 0)  # для usdt — USDT, для ton — сумма в TON
+    txid = (data.get("txid") or "").strip()
+
+    if not user_id:
+        return jsonify({"error": "No user ID"}), 400
+    if len(txid) < 6:
+        return jsonify({"error": "Укажи TxID / hash перевода"}), 400
+
+    if method == "ton":
+        if amount < 0.5:
+            return jsonify({"error": "Минимум 0.5 TON"}), 400
+        rate = get_ton_usdt_rate()
+        credit_amount = round(amount * rate, 6)
+        asset = "TON"
+    else:
+        if amount < 1:
+            return jsonify({"error": "Минимум 1 USDT"}), 400
+        rate = 1.0
+        credit_amount = amount
+        asset = "USDT"
+        method = "usdt"
+
+    dep_id = uuid.uuid4().hex[:12]
+    MANUAL[dep_id] = {
+        "user_id": str(user_id),
+        "method": method,
+        "asset": asset,
+        "amount_sent": amount,
+        "credit_usdt": credit_amount,
+        "rate": rate,
+        "txid": txid,
+        "status": "pending",
+        "created": time.time(),
+    }
+    save_json(MANUAL_FILE, MANUAL)
+
+    notify_admin(
+        f"🟡 Новая заявка на депозит\n"
+        f"ID заявки: {dep_id}\n"
+        f"User: {user_id}\n"
+        f"Способ: {method.upper()}\n"
+        f"Отправил: {amount} {asset}\n"
+        f"К зачислению: {credit_amount} USDT\n"
+        f"TxID: {txid}\n\n"
+        f"Подтвердить:\n"
+        f"POST /api/admin/credit\n"
+        f'{{"secret":"...","deposit_id":"{dep_id}"}}'
+    )
+
     return jsonify({
-        "paid": True,
-        "error_credit": "invoice paid in XRocket but not found on server memory — restart lost mapping",
-        "info": info,
-        "hint": "create new invoice and pay again, or store invoices in DB",
+        "success": True,
+        "deposit_id": dep_id,
+        "status": "pending",
+        "credit_usdt": credit_amount,
+        "rate": rate,
+        "message": "Заявка принята. После проверки админом баланс пополнится.",
     })
+
+@app.route("/api/admin/pending", methods=["GET", "OPTIONS"])
+def admin_pending():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    if request.args.get("secret") != ADMIN_SECRET:
+        return jsonify({"error": "forbidden"}), 403
+    pending = {k: v for k, v in MANUAL.items() if v.get("status") == "pending"}
+    return jsonify({"pending": pending})
+
+@app.route("/api/admin/credit", methods=["POST", "OPTIONS"])
+def admin_credit():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    if data.get("secret") != ADMIN_SECRET:
+        return jsonify({"error": "forbidden"}), 403
+
+    deposit_id = data.get("deposit_id")
+    user_id = data.get("user_id")
+    amount = data.get("amount")
+
+    if deposit_id:
+        dep = MANUAL.get(str(deposit_id))
+        if not dep:
+            return jsonify({"error": "deposit not found"}), 404
+        if dep.get("status") == "credited":
+            return jsonify({"success": True, "msg": "already credited"})
+        if dep.get("status") == "rejected":
+            return jsonify({"error": "deposit was rejected"}), 400
+        user_id = dep["user_id"]
+        amount = float(dep["credit_usdt"])
+        try:
+            credit_user(user_id, amount, f"manual_{dep.get('method')}")
+            dep["status"] = "credited"
+            MANUAL[str(deposit_id)] = dep
+            save_json(MANUAL_FILE, MANUAL)
+            notify_admin(f"✅ Зачислено {amount} USDT юзеру {user_id} (заявка {deposit_id})")
+            return jsonify({"success": True, "user_id": user_id, "amount": amount, "balance": run_async(get_balance(user_id))})
+        except Exception as e:
+            return jsonify({"error": str(e)}), 500
+
+    # Прямое зачисление без заявки
+    if not user_id or not amount:
+        return jsonify({"error": "deposit_id or user_id+amount required"}), 400
+    amount = float(amount)
+    try:
+        credit_user(user_id, amount, "manual_admin")
+        return jsonify({"success": True, "balance": run_async(get_balance(user_id))})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/admin/reject", methods=["POST", "OPTIONS"])
+def admin_reject():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    if data.get("secret") != ADMIN_SECRET:
+        return jsonify({"error": "forbidden"}), 403
+    deposit_id = str(data.get("deposit_id") or "")
+    dep = MANUAL.get(deposit_id)
+    if not dep:
+        return jsonify({"error": "not found"}), 404
+    dep["status"] = "rejected"
+    MANUAL[deposit_id] = dep
+    save_json(MANUAL_FILE, MANUAL)
+    notify_admin(f"❌ Отклонена заявка {deposit_id} user={dep.get('user_id')}")
+    return jsonify({"success": True})
 
 @app.route("/api/withdraw", methods=["POST", "OPTIONS"])
 def api_withdraw():
@@ -348,11 +486,46 @@ def api_withdraw():
         return jsonify({"error": "Минимум 3 USDT"}), 400
     if not run_async(try_deduct_balance(user_id, amount)):
         return jsonify({"error": "Недостаточно средств"}), 400
+
+    payout_ok = False
+    payout_err = None
     try:
-        run_async(log_tx(user_id, "withdraw", -amount, "web"))
+        r = requests.post(
+            "https://pay.api.xrocket.exchange/api/v1/payouts",
+            headers={
+                "Authorization": f"Bearer {XROCKET_TOKEN}",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            json={
+                "clientPayoutId": f"wd_{user_id}_{uuid.uuid4().hex[:8]}",
+                "target": str(user_id),
+                "targetType": "telegram_user_id",
+                "asset": "USDT",
+                "amount": str(amount),
+                "description": "Bread Casino withdraw",
+            },
+            timeout=25,
+        )
+        if r.status_code < 400:
+            payout_ok = True
+        else:
+            payout_err = str(r.json() if r.content else r.status_code)[:200]
+    except Exception as e:
+        payout_err = str(e)
+
+    if not payout_ok:
+        try:
+            run_async(update_balance(user_id, amount))
+        except Exception:
+            pass
+        return jsonify({"error": "XRocket payout failed", "detail": payout_err}), 500
+
+    try:
+        run_async(log_tx(user_id, "withdraw", -amount, "xrocket"))
     except Exception:
         pass
-    return jsonify({"success": True, "balance": run_async(get_balance(user_id))})
+    return jsonify({"success": True, "method": "xrocket", "balance": run_async(get_balance(user_id))})
 
 @app.route("/api/wheel/spin", methods=["POST", "OPTIONS"])
 def api_wheel():
@@ -362,16 +535,11 @@ def api_wheel():
     user_id = data.get("user_id") or request.args.get("user_id")
     if not user_id:
         return jsonify({"error": "No user ID"}), 400
-    weights = [30, 25, 20, 15, 5, 3, 1, 1]
-    win_index = random.choices(list(range(8)), weights=weights, k=1)[0]
+    win_index = random.choices(list(range(8)), weights=[30, 25, 20, 15, 5, 3, 1, 1], k=1)[0]
     payouts = [0.0, 0.01, 0.05, 0.10, 0.0, 0.50, 0.0, 1.00]
     win_amount = payouts[win_index]
     if win_amount > 0:
         run_async(update_balance(user_id, win_amount))
-        try:
-            run_async(log_tx(user_id, "win", win_amount, "web_wheel"))
-        except Exception:
-            pass
     return jsonify({"success": True, "win_segment": win_index, "win_amount": win_amount, "balance": run_async(get_balance(user_id))})
 
 @app.route("/api/roulette", methods=["POST", "OPTIONS"])
@@ -384,8 +552,6 @@ def api_roulette():
     choice = (data.get("choice") or "red").lower()
     if not user_id:
         return jsonify({"error": "No user ID"}), 400
-    if bet < 0.05:
-        return jsonify({"error": "Мин. ставка 0.05"}), 400
     if not run_async(try_deduct_balance(user_id, bet)):
         return jsonify({"error": "Недостаточно средств"}), 400
     num = random.randint(0, 36)
@@ -394,10 +560,6 @@ def api_roulette():
     win = bet * mult
     if win > 0:
         run_async(update_balance(user_id, win))
-        try:
-            run_async(log_tx(user_id, "win", win, "web_roulette"))
-        except Exception:
-            pass
     return jsonify({"success": True, "number": num, "color": color, "win": win, "balance": run_async(get_balance(user_id))})
 
 @app.route("/api/play", methods=["POST", "OPTIONS"])
@@ -439,8 +601,7 @@ def api_crash_cashout():
     user_id = data.get("user_id")
     bet = float(data.get("bet", 0.1) or 0.1)
     mult = float(data.get("multiplier", 1) or 1)
-    win = bet * mult
-    run_async(update_balance(user_id, win))
+    run_async(update_balance(user_id, bet * mult))
     return jsonify({"success": True, "balance": run_async(get_balance(user_id))})
 
 @app.route("/api/slots", methods=["POST", "OPTIONS"])
@@ -455,9 +616,8 @@ def api_slots():
     is_freespin = data.get("is_freespin", False)
     if not user_id:
         return jsonify({"error": "No user ID"}), 400
-    if not is_freespin:
-        if not run_async(try_deduct_balance(user_id, bet_total)):
-            return jsonify({"error": "Недостаточно средств"}), 400
+    if not is_freespin and not run_async(try_deduct_balance(user_id, bet_total)):
+        return jsonify({"error": "Недостаточно средств"}), 400
     symbols = ["🍒", "🍋", "🍇", "🔔", "⭐", "💎", "7️⃣"]
     weights = [30, 25, 20, 12, 8, 4, 1]
     grid, scatter = [], 0
@@ -483,12 +643,11 @@ def api_slots():
                 break
         if cnt >= 3:
             total += bet_line * payouts.get(first, {}).get(cnt, 0)
-    freespins = 10 if scatter >= 3 else 0
     if is_freespin and total > 0:
         total *= 2
     if total > 0:
         run_async(update_balance(user_id, total))
-    return jsonify({"success": True, "grid": grid, "win": total, "freespins_won": freespins, "balance": run_async(get_balance(user_id))})
+    return jsonify({"success": True, "grid": grid, "win": total, "freespins_won": 10 if scatter >= 3 else 0, "balance": run_async(get_balance(user_id))})
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
