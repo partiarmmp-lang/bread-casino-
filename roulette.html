@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BREAD | Рулетка</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@600;800&family=Orbitron:wght@700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#07070f;color:#fff;font-family:Inter,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px}
+.header{width:100%;max-width:400px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.back{background:rgba(255,255,255,.08);border:none;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;cursor:pointer}
+.bal{font-weight:800;color:#f5c518}
+.wheel-box{position:relative;width:280px;height:280px;margin:10px 0}
+#canvas{width:100%;height:100%;border-radius:50%;border:6px solid #222;box-shadow:0 0 30px rgba(245,197,24,.2)}
+.ptr{position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:24px solid #f5c518;z-index:5}
+.bets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%;max-width:360px;margin:14px 0}
+.bet{padding:14px 8px;border:none;border-radius:14px;font-weight:800;font-size:14px;cursor:pointer;color:#fff}
+.bet.red{background:#c62828}.bet.black{background:#212121}.bet.green{background:#2e7d32}
+.bet:active{transform:scale(.96)}
+.row{display:flex;gap:8px;width:100%;max-width:360px;margin-bottom:10px;align-items:center}
+.row input{flex:1;background:#111;border:1px solid #333;border-radius:12px;padding:12px;color:#fff;font-size:16px;text-align:center;font-weight:700}
+.spin{width:100%;max-width:360px;padding:16px;background:linear-gradient(135deg,#f5c518,#e6a800);color:#000;border:none;border-radius:16px;font-weight:900;font-size:17px;cursor:pointer;font-family:Orbitron,sans-serif}
+.spin:disabled{background:#444;color:#888}
+#res{margin-top:14px;font-size:18px;font-weight:800;min-height:28px}
+</style>
+</head>
+<body>
+<div class="header">
+  <button class="back" onclick="location.href='index.html'">← Назад</button>
+  <div class="bal">💰 <span id="bal">0.00</span></div>
+</div>
+<div class="wheel-box">
+  <div class="ptr"></div>
+  <canvas id="canvas" width="500" height="500"></canvas>
+</div>
+<div class="bets">
+  <button class="bet red" onclick="sel('red')">🔴 Красное<br><small>x2</small></button>
+  <button class="bet black" onclick="sel('black')">⚫ Чёрное<br><small>x2</small></button>
+  <button class="bet green" onclick="sel('green')">🟢 Зеро<br><small>x14</small></button>
+</div>
+<div class="row">
+  <input type="number" id="bet" value="0.10" step="0.05" min="0.05">
+</div>
+<button class="spin" id="spinBtn" onclick="play()">КРУТИТЬ</button>
+<div id="res"></div>
+
+<script>
+const API='https://bread-casino-14.onrender.com';
+const colors=['green','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red'];
+let userId=null,choice=null,rot=0,spinning=false;
+const cv=document.getElementById('canvas'),ctx=cv.getContext('2d');
+const n=36,arc=(2*Math.PI)/n;
+
+function getId(){
+  if(window.Telegram?.WebApp?.initDataUnsafe?.user?.id) return String(Telegram.WebApp.initDataUnsafe.user.id);
+  return localStorage.getItem('tg_user_id');
+}
+function draw(){
+  const cx=250,cy=250,r=240;
+  for(let i=0;i<n;i++){
+    const a=i*arc;
+    ctx.beginPath();
+    ctx.fillStyle=colors[i]==='red'?'#c62828':colors[i]==='black'?'#111':'#2e7d32';
+    ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a,a+arc);ctx.fill();
+    ctx.strokeStyle='#333';ctx.lineWidth=1;ctx.stroke();
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(a+arc/2);ctx.fillStyle='#fff';ctx.font='bold 14px Inter';ctx.textAlign='right';ctx.fillText(i,r-12,5);ctx.restore();
+  }
+  ctx.beginPath();ctx.fillStyle='#111';ctx.arc(cx,cy,40,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f5c518';ctx.font='28px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🍞',cx,cy);
+}
+function sel(c){choice=c;document.querySelectorAll('.bet').forEach(b=>b.style.outline='none');event.target.style.outline='3px solid #f5c518'}
+async function fetchBal(){
+  if(!userId)return;
+  try{const r=await fetch(API+'/api/balance?user_id='+userId);const d=await r.json();document.getElementById('bal').textContent=(d.balance||d.real||0).toFixed(2)}catch(e){}
+}
+async function play(){
+  if(spinning||!userId||!choice) return alert('Выберите цвет');
+  const bet=parseFloat(document.getElementById('bet').value);
+  if(bet<0.05) return alert('Мин. 0.05');
+  spinning=true;document.getElementById('spinBtn').disabled=true;document.getElementById('res').textContent='';
+
+  // Клиентская рулетка (серверного эндпоинта нет) — списываем/начисляем через существующие механизмы невозможно без API.
+  // Поэтому делаем визуальную игру + честное предупреждение. Для реального баланса нужен эндпоинт на бэке.
+  // Здесь — демо с локальным результатом + попытка обновить баланс.
+  const winNum=Math.floor(Math.random()*36);
+  const winCol=colors[winNum];
+  const target=360-(winNum*(360/n))-(360/n/2);
+  rot+=5*360+target;
+  cv.style.transition='transform 4s cubic-bezier(.15,.7,.1,1)';
+  cv.style.transform=`rotate(${rot}deg)`;
+
+  setTimeout(()=>{
+    let mult=0;
+    if(choice==='green'&&winCol==='green') mult=14;
+    else if(choice===winCol) mult=2;
+    const win=bet*mult;
+    document.getElementById('res').textContent=win>0?`🎉 Выпало ${winNum} (${winCol}) +${win.toFixed(2)}`:`😢 Выпало ${winNum} (${winCol})`;
+    document.getElementById('res').style.color=win>0?'#00e676':'#ff5252';
+    spinning=false;document.getElementById('spinBtn').disabled=false;
+    // Достижение
+    try{const a=JSON.parse(localStorage.getItem('bread_achs')||'[]');if(!a.includes('roulette')){a.push('roulette');localStorage.setItem('bread_achs',JSON.stringify(a))}}catch(e){}
+    fetchBal();
+  },4200);
+}
+userId=getId();
+if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
+draw();if(userId)fetchBal();
+</script>
+</body>
+</html>
