@@ -63,8 +63,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .modal{background:#12121e;border:1px solid rgba(245,197,24,.28);border-radius:22px;padding:22px 18px;width:100%;max-width:380px;text-align:center;margin:auto}
 .modal h3{font-size:17px;font-weight:800;color:var(--gold);margin-bottom:6px}
 .modal p{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.45}
-.modal input,.modal select{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:12px;padding:12px;color:#fff;font-size:15px;font-weight:600;text-align:center;margin-bottom:10px;outline:none;font-family:inherit}
-.modal select{text-align:left}
+.modal input{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:12px;padding:12px;color:#fff;font-size:15px;font-weight:600;text-align:center;margin-bottom:10px;outline:none;font-family:inherit}
 .mbtn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;margin-bottom:8px;display:block;text-decoration:none;text-align:center}
 .mbtn.pri{background:linear-gradient(135deg,var(--gold),#e6a800);color:#000}
 .mbtn.pay{background:linear-gradient(135deg,#00c853,#00a844);color:#fff;font-size:15px;padding:15px}
@@ -87,9 +86,11 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 #loader{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:12px}
 .spinner{width:42px;height:42px;border:3px solid rgba(245,197,24,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.ver{position:fixed;bottom:70px;right:10px;font-size:10px;color:#444;z-index:5}
 </style>
 </head>
 <body>
+<div class="ver">UI v2026-12-07-c</div>
 <header class="header">
   <div class="logo"><span>🍞</span> BREAD</div>
   <div class="balance-box" id="balBox">
@@ -160,7 +161,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   <div class="nav" onclick="location.reload()"><div class="ico">🔄</div>Обновить</div>
 </nav>
 
-<!-- Выбор способа -->
 <div class="modal-bg" id="depMethods">
   <div class="modal">
     <h3>Пополнение</h3>
@@ -184,7 +184,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
 </div>
 
-<!-- XRocket: сумма -->
 <div class="modal-bg" id="depXr1">
   <div class="modal">
     <h3>XRocket</h3>
@@ -195,7 +194,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
 </div>
 
-<!-- XRocket: ссылка -->
 <div class="modal-bg" id="depXr2">
   <div class="modal">
     <h3>Оплата XRocket</h3>
@@ -211,7 +209,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
 </div>
 
-<!-- USDT / TON manual -->
 <div class="modal-bg" id="depManual">
   <div class="modal">
     <h3 id="manTitle">USDT перевод</h3>
@@ -228,7 +225,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
 </div>
 
-<!-- Вывод -->
 <div class="modal-bg" id="wdModal">
   <div class="modal">
     <h3>Вывод (только XRocket)</h3>
@@ -263,7 +259,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 <script>
 const API = 'https://bread-casino-14.onrender.com';
 const BOT = 'Poblatoh_bot';
-
 const USDT_ADDRESS = '0xe5AaBd63271Eb0C6Ce5ef0Ade81d31459B1Fc307';
 const TON_ADDRESS = 'UQATeZAQnmfcGoDFTtXJVY_KcVt2rME9ebYV2vU4mxZ8_uYO';
 
