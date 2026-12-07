@@ -34,7 +34,6 @@ def run_async(coro):
         loop.close()
 
 XROCKET_TOKEN = os.getenv("XROCKET_TOKEN") or "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhcHBJZCI6IjMwNzM2MiIsImp0aSI6ImFwcDozMDczNjI6MDMxZTFiN2ItMjhiOC00ZDAyLTg4NDQtMGQ3ZWIzZGFkYWRmIiwiaWF0IjoxNzk1NjMzNzM5fQ.HSvP8dN1YgG1CBphht2w1f7co0J-PlEvvxn2nQ_MLWA"
-
 INVOICE_FILE = "/tmp/bread_invoices.json"
 
 def load_invoices():
@@ -80,7 +79,7 @@ def create_xrocket_invoice(user_id, amount):
     client_id = f"bread_{user_id}_{uuid.uuid4().hex[:10]}"
     errors = []
 
-    # Legacy first
+    # Legacy
     try:
         r = requests.post(
             "https://pay.xrocket.tg/tg-invoices",
@@ -97,7 +96,7 @@ def create_xrocket_invoice(user_id, amount):
                 "expiredIn": 3600,
                 "payload": str(user_id),
             },
-            timeout=30,
+            timeout=25,
         )
         data = r.json() if r.content else {}
         if r.status_code < 400:
@@ -105,14 +104,14 @@ def create_xrocket_invoice(user_id, amount):
             invoice_id = str(inv.get("id") or inv.get("invoiceId") or client_id)
             pay_url = _extract_pay_url(inv) or _extract_pay_url(data)
             if pay_url:
-                return invoice_id, pay_url
-            errors.append(f"legacy no url: {str(data)[:200]}")
+                return invoice_id, pay_url, "legacy"
+            errors.append(f"legacy no url: {str(data)[:180]}")
         else:
-            errors.append(f"legacy {r.status_code}: {str(data)[:200]}")
+            errors.append(f"legacy {r.status_code}: {str(data)[:180]}")
     except Exception as e:
         errors.append(f"legacy: {e}")
 
-    # New API
+    # New
     try:
         r = requests.post(
             "https://pay.api.xrocket.exchange/api/v1/invoices",
@@ -130,7 +129,7 @@ def create_xrocket_invoice(user_id, amount):
                 "description": f"Bread Casino #{user_id}",
                 "expiresIn": 3600000,
             },
-            timeout=30,
+            timeout=25,
         )
         data = r.json() if r.content else {}
         if r.status_code < 400:
@@ -138,63 +137,77 @@ def create_xrocket_invoice(user_id, amount):
             invoice_id = str(inv.get("id") or inv.get("invoiceId") or client_id)
             pay_url = _extract_pay_url(inv) or _extract_pay_url(data)
             if pay_url:
-                return invoice_id, pay_url
-            errors.append(f"new no url: {str(data)[:200]}")
+                return invoice_id, pay_url, "new"
+            errors.append(f"new no url: {str(data)[:180]}")
         else:
-            errors.append(f"new {r.status_code}: {str(data)[:200]}")
+            errors.append(f"new {r.status_code}: {str(data)[:180]}")
     except Exception as e:
         errors.append(f"new: {e}")
 
     raise Exception(" | ".join(errors)[:500])
 
-def is_invoice_paid(invoice_id):
+def check_invoice_status(invoice_id):
+    """
+    Возвращает: paid(bool), raw_info(str), source(str)
+    """
+    # Legacy
     try:
         r = requests.get(
             f"https://pay.xrocket.tg/tg-invoices/{invoice_id}",
             headers={"Rocket-Pay-Key": XROCKET_TOKEN, "Accept": "application/json"},
-            timeout=20,
+            timeout=12,
         )
         if r.status_code < 400:
             data = r.json() if r.content else {}
             inv = data.get("data") or data
             status = str(inv.get("status") or inv.get("state") or "").lower()
-            if inv.get("paid") is True:
-                return True
-            if status in ("paid", "completed", "success", "done"):
-                return True
             payments = inv.get("payments") or []
+            paid_amount = float(inv.get("paidAmount") or inv.get("totalPaid") or 0)
+            activations = inv.get("totalActivations") or inv.get("activations") or 0
+            paid = False
+            if inv.get("paid") is True:
+                paid = True
+            if status in ("paid", "completed", "success", "done"):
+                paid = True
             if isinstance(payments, list) and len(payments) > 0:
-                return True
-            if float(inv.get("paidAmount") or inv.get("totalPaid") or 0) > 0:
-                return True
-    except Exception:
-        pass
+                paid = True
+            if paid_amount > 0:
+                paid = True
+            if isinstance(activations, (int, float)) and activations > 0:
+                paid = True
+            return paid, f"legacy status={status} payments={len(payments) if isinstance(payments, list) else payments} paidAmount={paid_amount}", "legacy"
+        return False, f"legacy http {r.status_code}", "legacy"
+    except Exception as e:
+        legacy_err = str(e)
 
+    # New
     try:
         r = requests.get(
             f"https://pay.api.xrocket.exchange/api/v1/invoices/{invoice_id}",
             headers={"Authorization": f"Bearer {XROCKET_TOKEN}", "Accept": "application/json"},
-            timeout=20,
+            timeout=12,
         )
         if r.status_code < 400:
             data = r.json() if r.content else {}
             inv = data.get("data") or data
             status = str(inv.get("status") or inv.get("state") or "").lower()
-            if inv.get("paid") is True:
-                return True
-            if status in ("paid", "completed", "success", "done"):
-                return True
             payments = inv.get("payments") or []
+            paid = False
+            if inv.get("paid") is True:
+                paid = True
+            if status in ("paid", "completed", "success", "done"):
+                paid = True
             if isinstance(payments, list) and len(payments) > 0:
-                return True
-    except Exception:
-        pass
-    return False
+                paid = True
+            return paid, f"new status={status} payments={len(payments) if isinstance(payments, list) else payments}", "new"
+        return False, f"new http {r.status_code}", "new"
+    except Exception as e:
+        return False, f"legacy_err={legacy_err if 'legacy_err' in dir() else ''} new_err={e}", "none"
 
 def credit_invoice(invoice_id):
     inv = INVOICES.get(str(invoice_id))
     if not inv:
-        return False, "invoice not found"
+        return False, "invoice not found on server"
     if inv.get("paid"):
         return True, "already credited"
     try:
@@ -209,7 +222,7 @@ def credit_invoice(invoice_id):
         save_invoices(INVOICES)
         return True, "credited"
     except Exception as e:
-        return False, str(e)
+        return False, f"db error: {e}"
 
 @app.route("/")
 def root():
@@ -269,12 +282,13 @@ def api_topup():
     if amount < 0.05:
         return jsonify({"error": "Минимум 0.05 USDT"}), 400
     try:
-        invoice_id, pay_url = create_xrocket_invoice(user_id, amount)
+        invoice_id, pay_url, source = create_xrocket_invoice(user_id, amount)
         INVOICES[str(invoice_id)] = {
             "user_id": str(user_id),
             "amount": float(amount),
             "paid": False,
             "created": time.time(),
+            "source": source,
         }
         save_invoices(INVOICES)
         return jsonify({
@@ -282,6 +296,7 @@ def api_topup():
             "pay_url": pay_url,
             "invoice_id": str(invoice_id),
             "amount": amount,
+            "source": source,
         })
     except Exception as e:
         return jsonify({"error": f"XRocket: {e}"}), 500
@@ -290,52 +305,37 @@ def api_topup():
 def api_check_payment(invoice_id):
     if request.method == "OPTIONS":
         return ("", 200)
-    inv = INVOICES.get(str(invoice_id))
-    if inv and inv.get("paid"):
-        return jsonify({"paid": True, "amount": inv.get("amount")})
 
-    paid = is_invoice_paid(invoice_id)
-    if paid:
+    inv = INVOICES.get(str(invoice_id))
+
+    # Уже зачисляли
+    if inv and inv.get("paid"):
+        return jsonify({"paid": True, "amount": inv.get("amount"), "msg": "already credited"})
+
+    paid, info, source = check_invoice_status(invoice_id)
+
+    if not paid:
+        return jsonify({
+            "paid": False,
+            "info": info,
+            "source": source,
+            "has_local": bool(inv),
+        })
+
+    # Оплачено
+    if inv:
         ok, msg = credit_invoice(invoice_id)
         if ok:
-            return jsonify({"paid": True, "amount": inv.get("amount") if inv else None, "msg": msg})
-        return jsonify({"paid": True, "error_credit": msg}), 500
-    return jsonify({"paid": False})
+            return jsonify({"paid": True, "amount": inv.get("amount"), "msg": msg, "info": info})
+        return jsonify({"paid": True, "error_credit": msg, "info": info}), 500
 
-# Webhook от XRocket (если настроишь callback URL)
-@app.route("/api/xrocket_webhook", methods=["POST", "OPTIONS"])
-def xrocket_webhook():
-    if request.method == "OPTIONS":
-        return ("", 200)
-    data = request.json or {}
-    # Пытаемся вытащить id инвойса из разных форматов
-    invoice_id = None
-    for path in (
-        ["id"],
-        ["invoiceId"],
-        ["data", "id"],
-        ["data", "invoiceId"],
-        ["invoice", "id"],
-    ):
-        cur = data
-        ok = True
-        for k in path:
-            if isinstance(cur, dict) and k in cur:
-                cur = cur[k]
-            else:
-                ok = False
-                break
-        if ok and cur:
-            invoice_id = str(cur)
-            break
-
-    if invoice_id:
-        if is_invoice_paid(invoice_id) or True:
-            # даже если status check сомнительный — пробуем credit если invoice у нас есть
-            inv = INVOICES.get(str(invoice_id))
-            if inv and not inv.get("paid"):
-                credit_invoice(invoice_id)
-    return jsonify({"ok": True})
+    # Оплачено в XRocket, но локального счёта нет (после рестарта Render)
+    return jsonify({
+        "paid": True,
+        "error_credit": "invoice paid in XRocket but not found on server memory — restart lost mapping",
+        "info": info,
+        "hint": "create new invoice and pay again, or store invoices in DB",
+    })
 
 @app.route("/api/withdraw", methods=["POST", "OPTIONS"])
 def api_withdraw():
@@ -372,12 +372,7 @@ def api_wheel():
             run_async(log_tx(user_id, "win", win_amount, "web_wheel"))
         except Exception:
             pass
-    return jsonify({
-        "success": True,
-        "win_segment": win_index,
-        "win_amount": win_amount,
-        "balance": run_async(get_balance(user_id)),
-    })
+    return jsonify({"success": True, "win_segment": win_index, "win_amount": win_amount, "balance": run_async(get_balance(user_id))})
 
 @app.route("/api/roulette", methods=["POST", "OPTIONS"])
 def api_roulette():
@@ -386,29 +381,16 @@ def api_roulette():
     data = request.json or {}
     user_id = data.get("user_id")
     bet = float(data.get("bet", 0.1) or 0.1)
-    choice = (data.get("choice") or "red").lower()  # red / black / green
+    choice = (data.get("choice") or "red").lower()
     if not user_id:
         return jsonify({"error": "No user ID"}), 400
     if bet < 0.05:
         return jsonify({"error": "Мин. ставка 0.05"}), 400
     if not run_async(try_deduct_balance(user_id, bet)):
         return jsonify({"error": "Недостаточно средств"}), 400
-
-    # 0 = green, 1-18 red-ish pattern simplified
     num = random.randint(0, 36)
-    if num == 0:
-        color = "green"
-    elif num % 2 == 1:
-        color = "red"
-    else:
-        color = "black"
-
-    mult = 0
-    if choice == "green" and color == "green":
-        mult = 14
-    elif choice == color:
-        mult = 2
-
+    color = "green" if num == 0 else ("red" if num % 2 == 1 else "black")
+    mult = 14 if (choice == "green" and color == "green") else (2 if choice == color else 0)
     win = bet * mult
     if win > 0:
         run_async(update_balance(user_id, win))
@@ -416,14 +398,7 @@ def api_roulette():
             run_async(log_tx(user_id, "win", win, "web_roulette"))
         except Exception:
             pass
-
-    return jsonify({
-        "success": True,
-        "number": num,
-        "color": color,
-        "win": win,
-        "balance": run_async(get_balance(user_id)),
-    })
+    return jsonify({"success": True, "number": num, "color": color, "win": win, "balance": run_async(get_balance(user_id))})
 
 @app.route("/api/play", methods=["POST", "OPTIONS"])
 def api_plinko():
@@ -437,14 +412,7 @@ def api_plinko():
     if not run_async(try_deduct_balance(user_id, bet)):
         return jsonify({"error": "Недостаточно средств"}), 400
     r = random.random()
-    if r < 0.60:
-        mult = random.choice([0.2, 0.5])
-    elif r < 0.85:
-        mult = random.choice([1, 1.5])
-    elif r < 0.95:
-        mult = 3
-    else:
-        mult = 10
+    mult = random.choice([0.2, 0.5]) if r < 0.6 else (random.choice([1, 1.5]) if r < 0.85 else (3 if r < 0.95 else 10))
     win = bet * mult
     if win > 0:
         run_async(update_balance(user_id, win))
@@ -460,14 +428,7 @@ def api_crash_start():
     if not run_async(try_deduct_balance(user_id, bet)):
         return jsonify({"error": "Недостаточно средств"}), 400
     r = random.random() * 100
-    if r < 50:
-        cp = round(random.uniform(1.0, 1.5), 2)
-    elif r < 80:
-        cp = round(random.uniform(1.5, 2.5), 2)
-    elif r < 95:
-        cp = round(random.uniform(2.5, 5.0), 2)
-    else:
-        cp = round(random.uniform(5.0, 10.0), 2)
+    cp = round(random.uniform(1.0, 1.5), 2) if r < 50 else (round(random.uniform(1.5, 2.5), 2) if r < 80 else (round(random.uniform(2.5, 5.0), 2) if r < 95 else round(random.uniform(5.0, 10.0), 2)))
     return jsonify({"success": True, "crash_point": cp})
 
 @app.route("/api/crash/cashout", methods=["POST", "OPTIONS"])
@@ -499,8 +460,7 @@ def api_slots():
             return jsonify({"error": "Недостаточно средств"}), 400
     symbols = ["🍒", "🍋", "🍇", "🔔", "⭐", "💎", "7️⃣"]
     weights = [30, 25, 20, 12, 8, 4, 1]
-    grid = []
-    scatter = 0
+    grid, scatter = [], 0
     for _ in range(3):
         row = []
         for __ in range(5):
@@ -509,14 +469,7 @@ def api_slots():
             if s == "⭐":
                 scatter += 1
         grid.append(row)
-    payouts = {
-        "🍒": {3: 2, 4: 5, 5: 10},
-        "🍋": {3: 3, 4: 8, 5: 15},
-        "🍇": {3: 5, 4: 12, 5: 25},
-        "🔔": {3: 10, 4: 25, 5: 50},
-        "💎": {3: 20, 4: 50, 5: 100},
-        "7️⃣": {3: 50, 4: 150, 5: 500},
-    }
+    payouts = {"🍒": {3: 2, 4: 5, 5: 10}, "🍋": {3: 3, 4: 8, 5: 15}, "🍇": {3: 5, 4: 12, 5: 25}, "🔔": {3: 10, 4: 25, 5: 50}, "💎": {3: 20, 4: 50, 5: 100}, "7️⃣": {3: 50, 4: 150, 5: 500}}
     total = 0.0
     for r in range(min(lines_count, 3)):
         first = grid[r][0]
@@ -535,13 +488,7 @@ def api_slots():
         total *= 2
     if total > 0:
         run_async(update_balance(user_id, total))
-    return jsonify({
-        "success": True,
-        "grid": grid,
-        "win": total,
-        "freespins_won": freespins,
-        "balance": run_async(get_balance(user_id)),
-    })
+    return jsonify({"success": True, "grid": grid, "win": total, "freespins_won": freespins, "balance": run_async(get_balance(user_id))})
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
