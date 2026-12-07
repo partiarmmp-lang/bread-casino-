@@ -32,7 +32,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .promo{background:linear-gradient(90deg,rgba(245,197,24,.15),rgba(255,120,0,.08));border:1px solid rgba(245,197,24,.25)}
 .token{background:linear-gradient(90deg,rgba(80,120,255,.18),rgba(180,60,255,.12));border:1px solid rgba(120,140,255,.35)}
 .promo .ico,.token .ico{font-size:26px}
-.promo strong,.token strong{display:block;font-size:13px;color:var(--gold)}
+.promo strong,.token strong{display:block;font-size:13px}
+.promo strong{color:var(--gold)}
 .token strong{color:#a8c0ff}
 .promo span,.token span{font-size:11px;color:var(--muted)}
 .token a{margin-left:auto;background:#4c6fff;color:#fff;text-decoration:none;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}
@@ -58,19 +59,26 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .nav{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:10px;cursor:pointer;min-width:58px}
 .nav.active{color:var(--gold)}
 .nav .ico{font-size:20px}
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;align-items:center;justify-content:center;padding:18px}
-.modal{background:#12121e;border:1px solid rgba(245,197,24,.28);border-radius:22px;padding:24px 20px;width:100%;max-width:360px;text-align:center}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.modal{background:#12121e;border:1px solid rgba(245,197,24,.28);border-radius:22px;padding:22px 18px;width:100%;max-width:380px;text-align:center;margin:auto}
 .modal h3{font-size:17px;font-weight:800;color:var(--gold);margin-bottom:6px}
 .modal p{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.45}
-.modal input{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:12px;padding:13px;color:#fff;font-size:17px;font-weight:600;text-align:center;margin-bottom:12px;outline:none;font-family:inherit}
+.modal input,.modal select{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:12px;padding:12px;color:#fff;font-size:15px;font-weight:600;text-align:center;margin-bottom:10px;outline:none;font-family:inherit}
+.modal select{text-align:left}
 .mbtn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;margin-bottom:8px;display:block;text-decoration:none;text-align:center}
 .mbtn.pri{background:linear-gradient(135deg,var(--gold),#e6a800);color:#000}
-.mbtn.pay{background:linear-gradient(135deg,#00c853,#00a844);color:#fff;font-size:15px;padding:16px}
+.mbtn.pay{background:linear-gradient(135deg,#00c853,#00a844);color:#fff;font-size:15px;padding:15px}
 .mbtn.sec{background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--border)}
 .mbtn:disabled{opacity:.55}
-.steps{text-align:left;font-size:12px;color:#aaa;line-height:1.65;margin:10px 0 14px;background:rgba(255,255,255,.03);border-radius:12px;padding:12px}
+.methods{display:grid;gap:8px;margin:12px 0}
+.method{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:left;cursor:pointer}
+.method.active{border-color:var(--gold);background:rgba(245,197,24,.08)}
+.method b{display:block;font-size:13px;margin-bottom:2px}
+.method span{font-size:11px;color:var(--muted)}
+.addr-box{background:rgba(0,0,0,.45);border:1px dashed rgba(245,197,24,.35);border-radius:12px;padding:10px;font-size:11px;word-break:break-all;color:#7ec8ff;margin:8px 0;line-height:1.4;text-align:left}
+.steps{text-align:left;font-size:12px;color:#aaa;line-height:1.65;margin:10px 0;background:rgba(255,255,255,.03);border-radius:12px;padding:12px}
 .steps b{color:var(--gold)}
-#status{font-size:12px;color:var(--gold);margin:8px 0 4px;min-height:34px;font-weight:600;line-height:1.35}
+#status,#mStatus{font-size:12px;color:var(--gold);margin:8px 0 4px;min-height:28px;font-weight:600;line-height:1.35}
 .ref-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
 .ref-item{background:rgba(245,197,24,.07);border:1px solid rgba(245,197,24,.15);border-radius:12px;padding:10px 4px}
 .ref-item .p{font-size:18px;font-weight:900;color:var(--gold);font-family:Orbitron,sans-serif}
@@ -110,7 +118,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <div class="ico">🪙</div>
     <div style="flex:1;min-width:0">
       <strong>Монета BREADC</strong>
-      <span>Купи на Blum → бонус на депозит и рефку</span>
+      <span>Купи на Blum → бонусы казино</span>
     </div>
     <a href="https://t.me/blum/app?startapp=memepadjetton_BREADC_MeNWE-ref_10fSW10P3L" target="_blank" rel="noopener">Купить</a>
   </div>
@@ -152,35 +160,79 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   <div class="nav" onclick="location.reload()"><div class="ico">🔄</div>Обновить</div>
 </nav>
 
-<div class="modal-bg" id="depStep1">
+<!-- Выбор способа -->
+<div class="modal-bg" id="depMethods">
   <div class="modal">
     <h3>Пополнение</h3>
-    <p>Укажи сумму в USDT</p>
-    <input type="number" id="depAmount" value="5" step="0.1" min="0.05">
-    <button class="mbtn pri" id="createBtn" onclick="createInvoice()">Создать счёт</button>
+    <p>Выбери способ. Вывод только через XRocket.</p>
+    <div class="methods">
+      <div class="method active" data-m="xrocket" onclick="pickMethod(this)">
+        <b>🚀 XRocket</b>
+        <span>Быстрая ссылка на оплату USDT</span>
+      </div>
+      <div class="method" data-m="usdt" onclick="pickMethod(this)">
+        <b>💎 USDT (Trust / любой кошелёк)</b>
+        <span>Сеть ERC20 · адрес Trust</span>
+      </div>
+      <div class="method" data-m="ton" onclick="pickMethod(this)">
+        <b>💠 TON (Telegram Wallet)</b>
+        <span>Перевод TON → на баланс в USDT по курсу</span>
+      </div>
+    </div>
+    <button class="mbtn pri" onclick="goDepositStep()">Далее</button>
     <button class="mbtn sec" onclick="closeAll()">Отмена</button>
   </div>
 </div>
 
-<div class="modal-bg" id="depStep2">
+<!-- XRocket: сумма -->
+<div class="modal-bg" id="depXr1">
+  <div class="modal">
+    <h3>XRocket</h3>
+    <p>Сумма в USDT</p>
+    <input type="number" id="xrAmount" value="5" step="0.1" min="0.05">
+    <button class="mbtn pri" id="xrCreate" onclick="createXRocket()">Создать счёт</button>
+    <button class="mbtn sec" onclick="closeAll()">Отмена</button>
+  </div>
+</div>
+
+<!-- XRocket: ссылка -->
+<div class="modal-bg" id="depXr2">
   <div class="modal">
     <h3>Оплата XRocket</h3>
     <div class="steps">
-      <div><b>1.</b> Нажми зелёную кнопку — откроется оплата</div>
-      <div><b>2.</b> Оплати счёт в XRocket</div>
+      <div><b>1.</b> Нажми зелёную кнопку</div>
+      <div><b>2.</b> Оплати в XRocket</div>
       <div><b>3.</b> Вернись и нажми «Я оплатил»</div>
     </div>
     <a class="mbtn pay" id="payBtn" href="#" target="_blank" rel="noopener">🚀 Оплатить в XRocket</a>
-    <div id="status">Счёт готов. Ждём оплату…</div>
+    <div id="status">Счёт готов</div>
     <button class="mbtn pri" id="paidBtn" onclick="confirmPaid()">✅ Я оплатил</button>
     <button class="mbtn sec" onclick="closeAll()">Закрыть</button>
   </div>
 </div>
 
+<!-- USDT / TON manual -->
+<div class="modal-bg" id="depManual">
+  <div class="modal">
+    <h3 id="manTitle">USDT перевод</h3>
+    <p id="manHint">Отправь перевод и укажи TxID</p>
+    <div class="addr-box" id="addrBox">—</div>
+    <button class="mbtn sec" type="button" onclick="copyAddr()">📋 Скопировать адрес</button>
+    <input type="number" id="manAmount" value="5" step="0.01" min="0.5" placeholder="Сумма">
+    <div id="rateLine" style="font-size:11px;color:#8b8ba0;margin-bottom:8px"></div>
+    <input type="text" id="manTxid" placeholder="TxID / hash перевода">
+    <div class="steps" id="manSteps"></div>
+    <div id="mStatus"></div>
+    <button class="mbtn pri" id="manSend" onclick="submitManual()">Я отправил · Создать заявку</button>
+    <button class="mbtn sec" onclick="closeAll()">Закрыть</button>
+  </div>
+</div>
+
+<!-- Вывод -->
 <div class="modal-bg" id="wdModal">
   <div class="modal">
-    <h3>Вывод</h3>
-    <p>Минимум 3 USDT</p>
+    <h3>Вывод (только XRocket)</h3>
+    <p>Минимум 3 USDT · придёт в XRocket / Telegram</p>
     <input type="number" id="wdAmount" value="3" step="0.1" min="3">
     <button class="mbtn pri" onclick="doWithdraw()">Вывести</button>
     <button class="mbtn sec" onclick="closeAll()">Отмена</button>
@@ -197,7 +249,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
       <div class="ref-item"><div class="p">1%</div><div class="l">3 уровень</div></div>
     </div>
     <div class="ref-box" id="refLink">—</div>
-    <a class="mbtn pay" style="background:linear-gradient(135deg,#4c6fff,#7a5cff)" href="https://t.me/blum/app?startapp=memepadjetton_BREADC_MeNWE-ref_10fSW10P3L" target="_blank" rel="noopener">Купить BREADC на Blum</a>
+    <a class="mbtn pay" style="background:linear-gradient(135deg,#4c6fff,#7a5cff)" href="https://t.me/blum/app?startapp=memepadjetton_BREADC_MeNWE-ref_10fSW10P3L" target="_blank" rel="noopener">Купить BREADC</a>
     <button class="mbtn pri" onclick="copyRef()">Скопировать реф-ссылку</button>
     <button class="mbtn sec" onclick="closeProfile()">Закрыть</button>
   </div>
@@ -205,196 +257,363 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <div id="loader">
   <div class="spinner"></div>
-  <div id="loaderText" style="color:var(--gold);font-weight:700">Создаём счёт...</div>
+  <div id="loaderText" style="color:var(--gold);font-weight:700">Загрузка...</div>
 </div>
 
 <script>
-const API='https://bread-casino-14.onrender.com';
-const BOT='Poblatoh_bot';
-let invId=null, payUrl=null, pollTimer=null, pollCount=0;
+const API = 'https://bread-casino-14.onrender.com';
+const BOT = 'Poblatoh_bot';
+
+const USDT_ADDRESS = '0xe5AaBd63271Eb0C6Ce5ef0Ade81d31459B1Fc307';
+const TON_ADDRESS = 'UQATeZAQnmfcGoDFTtXJVY_KcVt2rME9ebYV2vU4mxZ8_uYO';
+
+let invId = null;
+let payUrl = null;
+let pollTimer = null;
+let pollCount = 0;
+let depMethod = 'xrocket';
+let tonRate = 5;
+let currentAddr = USDT_ADDRESS;
 
 function uid(){
-  if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user){
+  if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user){
     return String(window.Telegram.WebApp.initDataUnsafe.user.id);
   }
-  const p=new URLSearchParams(location.search);
+  const p = new URLSearchParams(location.search);
   if(p.has('id')) return p.get('id');
-  return localStorage.getItem('tg_user_id')||'';
+  return localStorage.getItem('tg_user_id') || '';
 }
 function setUid(id){ if(id) localStorage.setItem('tg_user_id', String(id)); }
 function showL(t){ document.getElementById('loader').style.display='flex'; if(t) document.getElementById('loaderText').textContent=t; }
 function hideL(){ document.getElementById('loader').style.display='none'; }
 
 async function api(ep, method, body){
-  method=method||'GET'; body=body||null;
-  let url=API+ep;
-  const id=uid();
-  if(id) url+=(url.includes('?')?'&':'?')+'user_id='+encodeURIComponent(id);
-  const opts={method:method};
-  if(method==='GET'&&body){ for(const k in body) url+='&'+k+'='+encodeURIComponent(body[k]); }
-  else if(body&&method!=='GET'){ opts.headers={'Content-Type':'application/json'}; opts.body=JSON.stringify(Object.assign({},body,{user_id:id})); }
-  const ctrl=new AbortController();
-  const to=setTimeout(function(){ctrl.abort();},45000);
+  method = method || 'GET';
+  body = body || null;
+  let url = API + ep;
+  const id = uid();
+  if(id) url += (url.includes('?') ? '&' : '?') + 'user_id=' + encodeURIComponent(id);
+  const opts = { method: method };
+  if(method === 'GET' && body){
+    for(const k in body) url += '&' + k + '=' + encodeURIComponent(body[k]);
+  } else if(body && method !== 'GET'){
+    opts.headers = { 'Content-Type': 'application/json' };
+    opts.body = JSON.stringify(Object.assign({}, body, { user_id: id }));
+  }
+  const ctrl = new AbortController();
+  const to = setTimeout(function(){ ctrl.abort(); }, 45000);
   try{
-    const r=await fetch(url, Object.assign({},opts,{signal:ctrl.signal}));
-    const t=await r.text();
-    let d; try{d=JSON.parse(t);}catch(e){throw new Error('Сервер вернул не JSON');}
-    if(!r.ok) throw new Error(d.error||('HTTP '+r.status));
+    const r = await fetch(url, Object.assign({}, opts, { signal: ctrl.signal }));
+    const t = await r.text();
+    let d; try{ d = JSON.parse(t); }catch(e){ throw new Error('Сервер вернул не JSON'); }
+    if(!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
     return d;
   } finally { clearTimeout(to); }
 }
 
 async function init(){
-  const tg=window.Telegram&&window.Telegram.WebApp;
-  if(tg){ tg.ready(); tg.expand(); try{tg.setHeaderColor('#06060e');tg.setBackgroundColor('#06060e');}catch(e){} }
-  const sc=document.querySelector('#tgWidget script');
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if(tg){ tg.ready(); tg.expand(); try{ tg.setHeaderColor('#06060e'); tg.setBackgroundColor('#06060e'); }catch(e){} }
+  const sc = document.querySelector('#tgWidget script');
   if(sc) sc.setAttribute('data-auth-url', location.href.split('?')[0]);
-  let id=uid();
-  const p=new URLSearchParams(location.search);
-  if(p.has('id')){ id=p.get('id'); setUid(id); history.replaceState({},'',location.pathname); }
-  if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user){
-    id=String(window.Telegram.WebApp.initDataUnsafe.user.id); setUid(id);
+
+  let id = uid();
+  const p = new URLSearchParams(location.search);
+  if(p.has('id')){ id = p.get('id'); setUid(id); history.replaceState({}, '', location.pathname); }
+  if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user){
+    id = String(window.Telegram.WebApp.initDataUnsafe.user.id); setUid(id);
   }
-  if(id){ showMain(id); try{await api('/api/register','POST',{});}catch(e){} updateBal(); loadRates(); restorePendingPayment(); }
+  if(id){
+    showMain(id);
+    try{ await api('/api/register', 'POST', {}); }catch(e){}
+    updateBal(); loadRates(); loadDepositInfo(); restorePendingPayment();
+  }
 }
 
 function showMain(id){
-  document.getElementById('auth').style.display='none';
-  document.getElementById('main').style.display='block';
-  document.getElementById('balBox').style.display='block';
-  document.getElementById('bottom').style.display='flex';
-  document.getElementById('uid').textContent=id;
-  document.getElementById('refLink').textContent='https://t.me/'+BOT+'?start=ref_'+id;
+  document.getElementById('auth').style.display = 'none';
+  document.getElementById('main').style.display = 'block';
+  document.getElementById('balBox').style.display = 'block';
+  document.getElementById('bottom').style.display = 'flex';
+  document.getElementById('uid').textContent = id;
+  document.getElementById('refLink').textContent = 'https://t.me/' + BOT + '?start=ref_' + id;
 }
+
 function loginId(){
-  const v=document.getElementById('manId').value.trim();
-  if(!v||!/^\d+$/.test(v)) return alert('Введите Telegram ID');
-  setUid(v); showMain(v); updateBal(); loadRates(); api('/api/register','POST',{}).catch(function(){}); restorePendingPayment();
+  const v = document.getElementById('manId').value.trim();
+  if(!v || !/^\d+$/.test(v)) return alert('Введите Telegram ID');
+  setUid(v); showMain(v); updateBal(); loadRates(); loadDepositInfo();
+  api('/api/register', 'POST', {}).catch(function(){});
+  restorePendingPayment();
 }
+
 async function updateBal(){
   try{
-    const d=await api('/api/balance');
-    const m=parseFloat(d.balance!=null?d.balance:(d.real!=null?d.real:0));
-    const b=parseFloat(d.bonus!=null?d.bonus:0);
-    document.getElementById('balMain').textContent=m.toFixed(2);
-    document.getElementById('balBonus').textContent=b.toFixed(2);
-    window._usdt=m+b; updateCurr();
-  }catch(e){ document.getElementById('balMain').textContent='—'; }
+    const d = await api('/api/balance');
+    const m = parseFloat(d.balance != null ? d.balance : (d.real != null ? d.real : 0));
+    const b = parseFloat(d.bonus != null ? d.bonus : 0);
+    document.getElementById('balMain').textContent = m.toFixed(2);
+    document.getElementById('balBonus').textContent = b.toFixed(2);
+    window._usdt = m + b; updateCurr();
+  }catch(e){ document.getElementById('balMain').textContent = '—'; }
 }
+
 async function loadRates(){
   try{
-    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=rub,usd,eur');
-    const d=await r.json();
-    window._rates={rub:d.tether.rub,usd:d.tether.usd,eur:d.tether.eur};
+    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=rub,usd,eur');
+    const d = await r.json();
+    window._rates = { rub: d.tether.rub, usd: d.tether.usd, eur: d.tether.eur };
     updateCurr();
   }catch(e){}
 }
+
 function updateCurr(){
-  if(!window._usdt||!window._rates) return;
-  document.getElementById('rub').textContent=(window._usdt*window._rates.rub).toFixed(0);
-  document.getElementById('usd').textContent=(window._usdt*window._rates.usd).toFixed(2);
-  document.getElementById('eur').textContent=(window._usdt*window._rates.eur).toFixed(2);
+  if(!window._usdt || !window._rates) return;
+  document.getElementById('rub').textContent = (window._usdt * window._rates.rub).toFixed(0);
+  document.getElementById('usd').textContent = (window._usdt * window._rates.usd).toFixed(2);
+  document.getElementById('eur').textContent = (window._usdt * window._rates.eur).toFixed(2);
 }
-function closeAll(){ stopPoll(); document.getElementById('depStep1').style.display='none'; document.getElementById('depStep2').style.display='none'; document.getElementById('wdModal').style.display='none'; }
-function openDeposit(){ if(!uid()) return alert('Сначала войдите'); document.getElementById('depAmount').value=5; document.getElementById('depStep1').style.display='flex'; }
-function openWithdraw(){ if(!uid()) return alert('Сначала войдите'); document.getElementById('wdAmount').value=3; document.getElementById('wdModal').style.display='flex'; }
-function savePending(id,url,amount){ localStorage.setItem('pending_invoice_id',id); if(url) localStorage.setItem('pending_pay_url',url); if(amount!=null) localStorage.setItem('pending_amount',String(amount)); }
-function clearPending(){ localStorage.removeItem('pending_invoice_id'); localStorage.removeItem('pending_pay_url'); localStorage.removeItem('pending_amount'); }
+
+async function loadDepositInfo(){
+  try{
+    const d = await api('/api/deposit_info');
+    if(d.ton_usdt_rate) tonRate = d.ton_usdt_rate;
+  }catch(e){}
+}
+
+function closeAll(){
+  stopPoll();
+  ['depMethods','depXr1','depXr2','depManual','wdModal'].forEach(function(id){
+    document.getElementById(id).style.display = 'none';
+  });
+}
+
+function openDeposit(){
+  if(!uid()) return alert('Сначала войдите');
+  depMethod = 'xrocket';
+  document.querySelectorAll('.method').forEach(function(el, i){
+    el.classList.toggle('active', i === 0);
+  });
+  document.getElementById('depMethods').style.display = 'flex';
+}
+
+function openWithdraw(){
+  if(!uid()) return alert('Сначала войдите');
+  document.getElementById('wdAmount').value = 3;
+  document.getElementById('wdModal').style.display = 'flex';
+}
+
+function pickMethod(el){
+  document.querySelectorAll('.method').forEach(function(m){ m.classList.remove('active'); });
+  el.classList.add('active');
+  depMethod = el.getAttribute('data-m');
+}
+
+function goDepositStep(){
+  document.getElementById('depMethods').style.display = 'none';
+  if(depMethod === 'xrocket'){
+    document.getElementById('xrAmount').value = 5;
+    document.getElementById('depXr1').style.display = 'flex';
+  } else {
+    openManual(depMethod);
+  }
+}
+
+function openManual(method){
+  depMethod = method;
+  const isTon = method === 'ton';
+  currentAddr = isTon ? TON_ADDRESS : USDT_ADDRESS;
+  document.getElementById('manTitle').textContent = isTon ? 'Пополнение TON' : 'Пополнение USDT';
+  document.getElementById('manHint').textContent = isTon
+    ? 'Переведи TON на адрес. На баланс зачислится USDT по курсу.'
+    : 'Переведи USDT (ERC20) с Trust или другого кошелька.';
+  document.getElementById('addrBox').textContent = currentAddr;
+  document.getElementById('manAmount').value = isTon ? 1 : 5;
+  document.getElementById('manTxid').value = '';
+  document.getElementById('mStatus').textContent = '';
+  document.getElementById('rateLine').textContent = isTon
+    ? ('Курс ≈ ' + tonRate.toFixed(4) + ' USDT за 1 TON')
+    : ('Сеть: ERC20 · минимум 1 USDT');
+  document.getElementById('manSteps').innerHTML = isTon
+    ? '<div><b>1.</b> Скопируй адрес TON</div><div><b>2.</b> Отправь TON (Telegram Wallet / любой)</div><div><b>3.</b> Вставь TxID и создай заявку</div><div><b>4.</b> Админ подтвердит → баланс в USDT</div>'
+    : '<div><b>1.</b> Скопируй USDT-адрес</div><div><b>2.</b> Отправь USDT (Trust и др.)</div><div><b>3.</b> В memo лучше укажи свой ID: <b>' + uid() + '</b></div><div><b>4.</b> Вставь TxID и создай заявку</div>';
+  document.getElementById('depManual').style.display = 'flex';
+}
+
+function copyAddr(){
+  const t = currentAddr;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ alert('Адрес скопирован'); }).catch(function(){ prompt('Скопируйте адрес:', t); });
+  } else prompt('Скопируйте адрес:', t);
+}
+
+function savePending(id, url, amount){
+  localStorage.setItem('pending_invoice_id', id);
+  if(url) localStorage.setItem('pending_pay_url', url);
+  if(amount != null) localStorage.setItem('pending_amount', String(amount));
+}
+function clearPending(){
+  localStorage.removeItem('pending_invoice_id');
+  localStorage.removeItem('pending_pay_url');
+  localStorage.removeItem('pending_amount');
+}
 function restorePendingPayment(){
-  const pending=localStorage.getItem('pending_invoice_id');
-  const url=localStorage.getItem('pending_pay_url');
+  const pending = localStorage.getItem('pending_invoice_id');
+  const url = localStorage.getItem('pending_pay_url');
   if(!pending) return;
-  invId=pending; payUrl=url;
-  const payBtn=document.getElementById('payBtn');
+  invId = pending; payUrl = url;
+  const payBtn = document.getElementById('payBtn');
   if(url){
-    payBtn.href=url;
-    payBtn.onclick=function(e){
-      try{ if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.openLink){ e.preventDefault(); window.Telegram.WebApp.openLink(url); return false; } }catch(err){}
+    payBtn.href = url;
+    payBtn.onclick = function(e){
+      try{
+        if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink){
+          e.preventDefault(); window.Telegram.WebApp.openLink(url); return false;
+        }
+      }catch(err){}
       return true;
     };
   }
-  document.getElementById('status').textContent='Есть незакрытый счёт. Оплати и нажми «Я оплатил»';
-  document.getElementById('depStep2').style.display='flex';
+  document.getElementById('status').textContent = 'Есть незакрытый счёт XRocket. Оплати и нажми «Я оплатил»';
+  document.getElementById('depXr2').style.display = 'flex';
   startPoll();
 }
-async function createInvoice(){
-  const amount=parseFloat(document.getElementById('depAmount').value);
-  if(!amount||amount<0.05) return alert('Минимум 0.05 USDT');
-  const btn=document.getElementById('createBtn');
-  btn.disabled=true; showL('Создаём счёт...');
-  let res=null, lastErr=null;
-  for(let i=0;i<2;i++){
-    try{ res=await api('/api/topup','GET',{amount:amount}); if(res&&res.pay_url) break; lastErr=(res&&res.error)?res.error:'Нет ссылки'; }
-    catch(e){ lastErr=e.message; }
-    if(i===0) await new Promise(function(r){setTimeout(r,1200);});
+
+async function createXRocket(){
+  const amount = parseFloat(document.getElementById('xrAmount').value);
+  if(!amount || amount < 0.05) return alert('Минимум 0.05 USDT');
+  const btn = document.getElementById('xrCreate');
+  btn.disabled = true; showL('Создаём счёт XRocket...');
+  let res = null, lastErr = null;
+  for(let i = 0; i < 2; i++){
+    try{
+      res = await api('/api/topup', 'GET', { amount: amount });
+      if(res && res.pay_url) break;
+      lastErr = (res && res.error) ? res.error : 'Нет ссылки';
+    }catch(e){ lastErr = e.message; }
+    if(i === 0) await new Promise(function(r){ setTimeout(r, 1200); });
   }
-  hideL(); btn.disabled=false;
-  if(!res||!res.pay_url){ alert('Не удалось создать счёт:\n'+(lastErr||'ошибка')); return; }
-  invId=res.invoice_id; payUrl=res.pay_url; savePending(invId,payUrl,amount);
-  const payBtn=document.getElementById('payBtn');
-  payBtn.href=payUrl;
-  payBtn.onclick=function(e){
-    try{ if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.openLink){ e.preventDefault(); window.Telegram.WebApp.openLink(payUrl); return false; } }catch(err){}
+  hideL(); btn.disabled = false;
+  if(!res || !res.pay_url){ alert('Не удалось создать счёт:\n' + (lastErr || 'ошибка')); return; }
+  invId = res.invoice_id; payUrl = res.pay_url;
+  savePending(invId, payUrl, amount);
+  const payBtn = document.getElementById('payBtn');
+  payBtn.href = payUrl;
+  payBtn.onclick = function(e){
+    try{
+      if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink){
+        e.preventDefault(); window.Telegram.WebApp.openLink(payUrl); return false;
+      }
+    }catch(err){}
     return true;
   };
-  document.getElementById('depStep1').style.display='none';
-  document.getElementById('depStep2').style.display='flex';
-  document.getElementById('status').textContent='Счёт на '+amount+' USDT создан. Нажми зелёную кнопку.';
+  document.getElementById('depXr1').style.display = 'none';
+  document.getElementById('depXr2').style.display = 'flex';
+  document.getElementById('status').textContent = 'Счёт на ' + amount + ' USDT создан';
   startPoll();
 }
-function startPoll(){ stopPoll(); pollCount=0; pollTimer=setInterval(function(){checkPaid(false);},6000); }
-function stopPoll(){ if(pollTimer){ clearInterval(pollTimer); pollTimer=null; } }
+
+function startPoll(){
+  stopPoll(); pollCount = 0;
+  pollTimer = setInterval(function(){ checkPaid(false); }, 6000);
+}
+function stopPoll(){ if(pollTimer){ clearInterval(pollTimer); pollTimer = null; } }
+
 async function checkPaid(manual){
-  if(!invId) invId=localStorage.getItem('pending_invoice_id');
-  if(!invId){ if(manual) alert('Нет активного счёта. Создай новый.'); return; }
-  const status=document.getElementById('status');
-  const btn=document.getElementById('paidBtn');
-  if(manual){ btn.disabled=true; btn.textContent='Проверяем...'; }
-  pollCount+=1;
-  const ctrl=new AbortController();
-  const to=setTimeout(function(){ctrl.abort();},15000);
+  if(!invId) invId = localStorage.getItem('pending_invoice_id');
+  if(!invId){ if(manual) alert('Нет активного счёта'); return; }
+  const status = document.getElementById('status');
+  const btn = document.getElementById('paidBtn');
+  if(manual){ btn.disabled = true; btn.textContent = 'Проверяем...'; }
+  pollCount += 1;
+  const ctrl = new AbortController();
+  const to = setTimeout(function(){ ctrl.abort(); }, 15000);
   try{
-    const id=uid();
-    let url=API+'/api/check_payment/'+encodeURIComponent(invId);
-    if(id) url+='?user_id='+encodeURIComponent(id);
-    const r=await fetch(url,{signal:ctrl.signal});
-    const t=await r.text();
-    let d; try{d=JSON.parse(t);}catch(e){throw new Error('Не JSON от сервера');}
+    const id = uid();
+    let url = API + '/api/check_payment/' + encodeURIComponent(invId);
+    if(id) url += '?user_id=' + encodeURIComponent(id);
+    const r = await fetch(url, { signal: ctrl.signal });
+    const t = await r.text();
+    let d; try{ d = JSON.parse(t); }catch(e){ throw new Error('Не JSON'); }
     if(d.paid){
       if(d.error_credit){
-        status.textContent='Оплата есть, но зачисление: '+d.error_credit;
-        if(manual) alert('Оплата найдена, но баланс не зачислился:\n'+d.error_credit+(d.info?('\n'+d.info):''));
+        status.textContent = 'Оплата есть, но зачисление: ' + d.error_credit;
+        if(manual) alert('Оплата найдена, но баланс не зачислился:\n' + d.error_credit);
       } else {
         stopPoll(); clearPending();
-        status.textContent='✅ Оплата найдена! Баланс зачислен.';
+        status.textContent = '✅ Зачислено!';
         if(manual) alert('🎉 Деньги зачислены!');
         closeAll(); updateBal();
       }
     } else {
-      status.textContent='Пока не оплачено · #'+pollCount+(d.info?(' · '+d.info):'');
+      status.textContent = 'Пока не оплачено · #' + pollCount + (d.info ? (' · ' + d.info) : '');
     }
   }catch(e){
-    status.textContent=(e.name==='AbortError')?'Таймаут 15 сек. Нажми ещё раз.':('Ошибка: '+e.message);
+    status.textContent = e.name === 'AbortError' ? 'Таймаут. Нажми ещё раз.' : ('Ошибка: ' + e.message);
   }finally{
     clearTimeout(to);
-    if(manual){ btn.disabled=false; btn.textContent='✅ Я оплатил'; }
+    if(manual){ btn.disabled = false; btn.textContent = '✅ Я оплатил'; }
   }
 }
 function confirmPaid(){ checkPaid(true); }
+
+async function submitManual(){
+  const amount = parseFloat(document.getElementById('manAmount').value);
+  const txid = document.getElementById('manTxid').value.trim();
+  const isTon = depMethod === 'ton';
+  if(!amount || amount <= 0) return alert('Укажи сумму');
+  if(isTon && amount < 0.5) return alert('Минимум 0.5 TON');
+  if(!isTon && amount < 1) return alert('Минимум 1 USDT');
+  if(txid.length < 6) return alert('Укажи TxID / hash');
+
+  const btn = document.getElementById('manSend');
+  btn.disabled = true; showL('Отправляем заявку...');
+  try{
+    const res = await api('/api/manual_deposit', 'POST', {
+      method: isTon ? 'ton' : 'usdt',
+      amount: amount,
+      txid: txid
+    });
+    hideL();
+    document.getElementById('mStatus').textContent =
+      '✅ Заявка #' + res.deposit_id + ' создана. К зачислению ≈ ' +
+      (res.credit_usdt != null ? res.credit_usdt : amount) + ' USDT. Жди подтверждения.';
+    alert('Заявка принята!\nПосле проверки админом баланс пополнится.');
+  }catch(e){
+    hideL();
+    document.getElementById('mStatus').textContent = 'Ошибка: ' + e.message;
+    alert('Ошибка: ' + e.message);
+  }
+  btn.disabled = false;
+}
+
 async function doWithdraw(){
-  const amount=parseFloat(document.getElementById('wdAmount').value);
-  if(!amount||amount<3) return alert('Минимум 3 USDT');
-  showL('Отправка...');
-  try{ await api('/api/withdraw','POST',{amount:amount}); hideL(); alert('✅ Заявка на вывод принята'); closeAll(); updateBal(); }
-  catch(e){ hideL(); alert('Ошибка: '+e.message); }
+  const amount = parseFloat(document.getElementById('wdAmount').value);
+  if(!amount || amount < 3) return alert('Минимум 3 USDT');
+  showL('Вывод через XRocket...');
+  try{
+    await api('/api/withdraw', 'POST', { amount: amount });
+    hideL();
+    alert('✅ Вывод отправлен через XRocket');
+    closeAll(); updateBal();
+  }catch(e){
+    hideL();
+    alert('Ошибка вывода: ' + e.message);
+  }
 }
-function openProfile(){ if(!uid()) return alert('Войдите'); document.getElementById('profModal').style.display='flex'; }
-function closeProfile(){ document.getElementById('profModal').style.display='none'; }
+
+function openProfile(){
+  if(!uid()) return alert('Войдите');
+  document.getElementById('profModal').style.display = 'flex';
+}
+function closeProfile(){ document.getElementById('profModal').style.display = 'none'; }
 function copyRef(){
-  const t=document.getElementById('refLink').textContent;
-  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){alert('Скопировано!');}).catch(function(){prompt('Скопируйте:',t);});
-  else prompt('Скопируйте:',t);
+  const t = document.getElementById('refLink').textContent;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ alert('Скопировано!'); }).catch(function(){ prompt('Скопируйте:', t); });
+  } else prompt('Скопируйте:', t);
 }
+
 window.addEventListener('load', init);
 window.addEventListener('focus', function(){ if(uid()) updateBal(); });
 </script>
