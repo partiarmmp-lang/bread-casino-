@@ -10,20 +10,19 @@
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#07070f;color:#fff;font-family:Inter,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px}
 .header{width:100%;max-width:400px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.back{background:rgba(255,255,255,.08);border:none;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;cursor:pointer}
+.back{background:rgba(255,255,255,.08);border:none;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700}
 .bal{font-weight:800;color:#f5c518}
 .wheel-box{position:relative;width:280px;height:280px;margin:10px 0}
-#canvas{width:100%;height:100%;border-radius:50%;border:6px solid #222;box-shadow:0 0 30px rgba(245,197,24,.2)}
+#canvas{width:100%;height:100%;border-radius:50%;border:6px solid #222;box-shadow:0 0 30px rgba(245,197,24,.2);transition:transform 4s cubic-bezier(.15,.7,.1,1)}
 .ptr{position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:24px solid #f5c518;z-index:5}
 .bets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%;max-width:360px;margin:14px 0}
-.bet{padding:14px 8px;border:none;border-radius:14px;font-weight:800;font-size:14px;cursor:pointer;color:#fff}
+.bet{padding:14px 8px;border:2px solid transparent;border-radius:14px;font-weight:800;font-size:14px;cursor:pointer;color:#fff}
 .bet.red{background:#c62828}.bet.black{background:#212121}.bet.green{background:#2e7d32}
-.bet:active{transform:scale(.96)}
-.row{display:flex;gap:8px;width:100%;max-width:360px;margin-bottom:10px;align-items:center}
-.row input{flex:1;background:#111;border:1px solid #333;border-radius:12px;padding:12px;color:#fff;font-size:16px;text-align:center;font-weight:700}
-.spin{width:100%;max-width:360px;padding:16px;background:linear-gradient(135deg,#f5c518,#e6a800);color:#000;border:none;border-radius:16px;font-weight:900;font-size:17px;cursor:pointer;font-family:Orbitron,sans-serif}
+.bet.sel{border-color:#f5c518;box-shadow:0 0 12px rgba(245,197,24,.4)}
+input{width:100%;max-width:360px;background:#111;border:1px solid #333;border-radius:12px;padding:12px;color:#fff;font-size:16px;text-align:center;font-weight:700;margin-bottom:10px}
+.spin{width:100%;max-width:360px;padding:16px;background:linear-gradient(135deg,#f5c518,#e6a800);color:#000;border:none;border-radius:16px;font-weight:900;font-size:17px;font-family:Orbitron,sans-serif}
 .spin:disabled{background:#444;color:#888}
-#res{margin-top:14px;font-size:18px;font-weight:800;min-height:28px}
+#res{margin-top:14px;font-size:18px;font-weight:800;min-height:28px;text-align:center}
 </style>
 </head>
 <body>
@@ -36,22 +35,20 @@ body{background:#07070f;color:#fff;font-family:Inter,sans-serif;min-height:100vh
   <canvas id="canvas" width="500" height="500"></canvas>
 </div>
 <div class="bets">
-  <button class="bet red" onclick="sel('red')">🔴 Красное<br><small>x2</small></button>
-  <button class="bet black" onclick="sel('black')">⚫ Чёрное<br><small>x2</small></button>
-  <button class="bet green" onclick="sel('green')">🟢 Зеро<br><small>x14</small></button>
+  <button class="bet red" data-c="red" onclick="sel(this)">🔴 x2</button>
+  <button class="bet black" data-c="black" onclick="sel(this)">⚫ x2</button>
+  <button class="bet green" data-c="green" onclick="sel(this)">🟢 x14</button>
 </div>
-<div class="row">
-  <input type="number" id="bet" value="0.10" step="0.05" min="0.05">
-</div>
+<input type="number" id="bet" value="0.10" step="0.05" min="0.05">
 <button class="spin" id="spinBtn" onclick="play()">КРУТИТЬ</button>
 <div id="res"></div>
-
 <script>
 const API='https://bread-casino-14.onrender.com';
-const colors=['green','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red','black','red'];
-let userId=null,choice=null,rot=0,spinning=false;
-const cv=document.getElementById('canvas'),ctx=cv.getContext('2d');
-const n=36,arc=(2*Math.PI)/n;
+const colors=[];
+for(let i=0;i<37;i++){ colors.push(i===0?'green':(i%2?'red':'black')); }
+let userId=null, choice=null, rot=0, spinning=false;
+const cv=document.getElementById('canvas'), ctx=cv.getContext('2d');
+const n=37, arc=(2*Math.PI)/n;
 
 function getId(){
   if(window.Telegram?.WebApp?.initDataUnsafe?.user?.id) return String(Telegram.WebApp.initDataUnsafe.user.id);
@@ -63,50 +60,58 @@ function draw(){
     const a=i*arc;
     ctx.beginPath();
     ctx.fillStyle=colors[i]==='red'?'#c62828':colors[i]==='black'?'#111':'#2e7d32';
-    ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a,a+arc);ctx.fill();
-    ctx.strokeStyle='#333';ctx.lineWidth=1;ctx.stroke();
-    ctx.save();ctx.translate(cx,cy);ctx.rotate(a+arc/2);ctx.fillStyle='#fff';ctx.font='bold 14px Inter';ctx.textAlign='right';ctx.fillText(i,r-12,5);ctx.restore();
+    ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,a,a+arc); ctx.fill();
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(a+arc/2); ctx.fillStyle='#fff'; ctx.font='bold 13px Inter'; ctx.textAlign='right'; ctx.fillText(i,r-10,4); ctx.restore();
   }
-  ctx.beginPath();ctx.fillStyle='#111';ctx.arc(cx,cy,40,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#f5c518';ctx.font='28px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🍞',cx,cy);
+  ctx.beginPath(); ctx.fillStyle='#111'; ctx.arc(cx,cy,40,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#f5c518'; ctx.font='28px serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('🍞',cx,cy);
 }
-function sel(c){choice=c;document.querySelectorAll('.bet').forEach(b=>b.style.outline='none');event.target.style.outline='3px solid #f5c518'}
+function sel(el){
+  choice=el.getAttribute('data-c');
+  document.querySelectorAll('.bet').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+}
 async function fetchBal(){
-  if(!userId)return;
-  try{const r=await fetch(API+'/api/balance?user_id='+userId);const d=await r.json();document.getElementById('bal').textContent=(d.balance||d.real||0).toFixed(2)}catch(e){}
+  if(!userId) return;
+  try{
+    const r=await fetch(API+'/api/balance?user_id='+userId);
+    const d=await r.json();
+    document.getElementById('bal').textContent=(d.balance||d.real||0).toFixed(2);
+  }catch(e){}
 }
 async function play(){
-  if(spinning||!userId||!choice) return alert('Выберите цвет');
+  if(spinning||!userId) return alert('Нет ID');
+  if(!choice) return alert('Выберите цвет');
   const bet=parseFloat(document.getElementById('bet').value);
   if(bet<0.05) return alert('Мин. 0.05');
-  spinning=true;document.getElementById('spinBtn').disabled=true;document.getElementById('res').textContent='';
-
-  // Клиентская рулетка (серверного эндпоинта нет) — списываем/начисляем через существующие механизмы невозможно без API.
-  // Поэтому делаем визуальную игру + честное предупреждение. Для реального баланса нужен эндпоинт на бэке.
-  // Здесь — демо с локальным результатом + попытка обновить баланс.
-  const winNum=Math.floor(Math.random()*36);
-  const winCol=colors[winNum];
-  const target=360-(winNum*(360/n))-(360/n/2);
-  rot+=5*360+target;
-  cv.style.transition='transform 4s cubic-bezier(.15,.7,.1,1)';
-  cv.style.transform=`rotate(${rot}deg)`;
-
-  setTimeout(()=>{
-    let mult=0;
-    if(choice==='green'&&winCol==='green') mult=14;
-    else if(choice===winCol) mult=2;
-    const win=bet*mult;
-    document.getElementById('res').textContent=win>0?`🎉 Выпало ${winNum} (${winCol}) +${win.toFixed(2)}`:`😢 Выпало ${winNum} (${winCol})`;
-    document.getElementById('res').style.color=win>0?'#00e676':'#ff5252';
-    spinning=false;document.getElementById('spinBtn').disabled=false;
-    // Достижение
-    try{const a=JSON.parse(localStorage.getItem('bread_achs')||'[]');if(!a.includes('roulette')){a.push('roulette');localStorage.setItem('bread_achs',JSON.stringify(a))}}catch(e){}
-    fetchBal();
-  },4200);
+  spinning=true; document.getElementById('spinBtn').disabled=true; document.getElementById('res').textContent='';
+  try{
+    const r=await fetch(API+'/api/roulette',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user_id:userId, bet, choice})
+    });
+    const d=await r.json();
+    if(d.error){ alert(d.error); spinning=false; document.getElementById('spinBtn').disabled=false; return; }
+    const num=d.number;
+    const target=360-(num*(360/n))-(360/n/2);
+    rot+=5*360+target;
+    cv.style.transform=`rotate(${rot}deg)`;
+    setTimeout(()=>{
+      document.getElementById('res').textContent=d.win>0?`🎉 ${num} (${d.color}) +${Number(d.win).toFixed(2)}`:`😢 ${num} (${d.color})`;
+      document.getElementById('res').style.color=d.win>0?'#00e676':'#ff5252';
+      if(d.balance!=null) document.getElementById('bal').textContent=Number(d.balance).toFixed(2);
+      else fetchBal();
+      spinning=false; document.getElementById('spinBtn').disabled=false;
+    },4200);
+  }catch(e){
+    alert('Ошибка сервера');
+    spinning=false; document.getElementById('spinBtn').disabled=false;
+  }
 }
 userId=getId();
-if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
-draw();if(userId)fetchBal();
+if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
+draw(); if(userId) fetchBal();
 </script>
 </body>
 </html>
