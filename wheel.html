@@ -1,161 +1,175 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BREAD CASINO | Колесо Фортуны</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap');
-        body { background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%); color: #fff; font-family: 'Montserrat', sans-serif; text-align: center; margin: 0; padding: 0; overflow: hidden; user-select: none; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-        .header { width: 100%; padding: 15px; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; background: rgba(0,0,0,0.5); position: absolute; top: 0; z-index: 10; }
-        .back-btn { background: #333; color: #fff; border: none; padding: 8px 15px; border-radius: 10px; font-size: 14px; cursor: pointer; font-weight: 700; }
-        .balance-val { font-size: 16px; color: #00ff00; font-weight: 900; }
-        .balance-bonus { font-size: 12px; color: #ffcc00; }
-        .wheel-container { position: relative; width: 320px; height: 320px; margin-top: 90px; margin-bottom: 20px; }
-        #wheelCanvas { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 30px rgba(255, 204, 0, 0.3), inset 0 0 20px rgba(0,0,0,0.8); border: 8px solid #333; transition: transform 4s cubic-bezier(0.1, 0.7, 0.1, 1); }
-        .pointer { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid #ffcc00; z-index: 5; filter: drop-shadow(0 0 10px #ffcc00); }
-        .spin-btn { background: linear-gradient(180deg, #ffcc00 0%, #ff8800 100%); color: #000; border: none; padding: 15px 50px; font-size: 24px; font-weight: 900; border-radius: 50px; cursor: pointer; text-transform: uppercase; box-shadow: 0 5px 0 #aa5500, 0 10px 20px rgba(0,0,0,0.5); transition: all 0.1s; font-family: 'Montserrat', sans-serif; margin-top: 10px; }
-        .spin-btn:active { transform: translateY(5px); box-shadow: 0 0 0 #aa5500, 0 5px 10px rgba(0,0,0,0.5); }
-        .spin-btn:disabled { background: #555; color: #888; box-shadow: 0 5px 0 #333; cursor: not-allowed; transform: translateY(5px); }
-        .info { font-size: 12px; color: #aaa; margin-top: 15px; max-width: 300px; }
-        #winModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 100; flex-direction: column; }
-        .win-box { background: #1a1a1a; border: 3px solid #ffcc00; padding: 30px; border-radius: 20px; text-align: center; box-shadow: 0 0 50px rgba(255, 204, 0, 0.5); animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        @keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-        .win-icon { font-size: 60px; margin-bottom: 10px; }
-        .win-amount { font-size: 36px; color: #00ff00; font-weight: 900; margin-bottom: 10px; }
-        .win-sub { font-size: 14px; color: #ffcc00; margin-bottom: 20px; }
-        .close-modal-btn { background: #ffcc00; color: #000; border: none; padding: 10px 30px; border-radius: 10px; font-size: 16px; font-weight: 900; cursor: pointer; font-family: 'Montserrat', sans-serif; }
-        #loader { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center; color: #ffcc00; font-weight: bold; font-size: 20px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BREAD CASINO | Колесо Фортуны</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Orbitron:wght@700;900&display=swap');
+:root{--gold:#f5c518;--bg:#07070f;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:radial-gradient(ellipse at top,#1a1525 0%,#07070f 70%);color:#fff;font-family:Inter,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;}
+.header{width:100%;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:rgba(7,7,15,.85);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:20;}
+.back{background:rgba(255,255,255,.08);border:none;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;cursor:pointer;}
+.bal{font-weight:800;color:var(--gold);}
+.wheel-wrap{position:relative;width:min(340px,90vw);height:min(340px,90vw);margin:30px 0 20px;}
+#wheel{width:100%;height:100%;border-radius:50%;border:8px solid #222;box-shadow:0 0 40px rgba(245,197,24,.25),inset 0 0 30px rgba(0,0,0,.8);transition:transform 4.2s cubic-bezier(.15,.7,.1,1);}
+.pointer{position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:32px solid var(--gold);filter:drop-shadow(0 0 8px var(--gold));z-index:5;}
+.spin-btn{background:linear-gradient(135deg,var(--gold),#e6a800);color:#000;border:none;padding:16px 50px;font-size:20px;font-weight:900;border-radius:50px;cursor:pointer;font-family:Orbitron,sans-serif;box-shadow:0 6px 0 #a67c00,0 10px 25px rgba(245,197,24,.3);transition:.15s;margin-top:10px;}
+.spin-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #a67c00;}
+.spin-btn:disabled{background:#444;color:#888;box-shadow:none;transform:none;}
+.info{font-size:12px;color:#888;max-width:300px;text-align:center;margin-top:14px;line-height:1.4;}
+#winModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;align-items:center;justify-content:center;}
+.win-box{background:#151520;border:2px solid var(--gold);border-radius:24px;padding:30px;text-align:center;animation:pop .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.win-amount{font-size:32px;font-weight:900;color:#00e676;margin:10px 0;}
+#loader{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--gold);font-weight:700;}
+.spinner{width:42px;height:42px;border:3px solid rgba(245,197,24,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body>
-    <div class="header">
-        <button class="back-btn" onclick="goBack()">⬅️ Назад</button>
-        <div>
-            <div class="balance-val">💰 <span id="balance-display">0.00</span> USDT</div>
-            <div class="balance-bonus">Бонус: <span id="bonus-display">0.00</span></div>
-        </div>
-    </div>
-    <div class="wheel-container">
-        <div class="pointer"></div>
-        <canvas id="wheelCanvas" width="600" height="600"></canvas>
-    </div>
-    <button class="spin-btn" id="spinBtn" onclick="spinWheel()">Крутить</button>
-    <div class="info">Бесплатный спин раз в 24 часа. Выигрыш начисляется на БОНУСНЫЙ баланс (вейджер x3).</div>
+<div class="header">
+<button class="back" onclick="location.href='index.html'">← Назад</button>
+<div class="bal">💰 <span id="balance">0.00</span> USDT</div>
+</div>
 
-    <div id="winModal">
-        <div class="win-box">
-            <div class="win-icon" id="winIcon">🎉</div>
-            <div class="win-amount" id="winAmount">+0.00 USDT</div>
-            <div class="win-sub" id="winText">Зачислено на бонусный баланс!</div>
-            <button class="close-modal-btn" onclick="closeWinModal()">Забрать</button>
-        </div>
-    </div>
-    <div id="loader">Загрузка...</div>
+<div class="wheel-wrap">
+<div class="pointer"></div>
+<canvas id="wheel" width="600" height="600"></canvas>
+</div>
 
-    <script>
-        const API_URL = "https://bread-casino-14.onrender.com"; 
-        let userId = null;
-        let isSpinning = false;
-        let currentRotation = 0;
+<button class="spin-btn" id="spinBtn" onclick="spin()">КРУТИТЬ</button>
+<div class="info">Бесплатный спин раз в 24 часа.<br>Выигрыш идёт на бонусный баланс (вейджер ×3)</div>
 
-        const SEGMENTS = [
-            { label: "❌", value: 0, color: "#333" }, { label: "0.01", value: 0.01, color: "#444" },
-            { label: "0.05", value: 0.05, color: "#555" }, { label: "0.10", value: 0.10, color: "#666" },
-            { label: "❌", value: 0, color: "#333" }, { label: "0.50", value: 0.50, color: "#888" },
-            { label: "❌", value: 0, color: "#333" }, { label: "1.00", value: 1.00, color: "#ffcc00" }
-        ];
+<div id="winModal">
+<div class="win-box">
+<div style="font-size:50px" id="winIcon">🎉</div>
+<div class="win-amount" id="winAmount">+0.00</div>
+<div style="color:#aaa;font-size:13px;margin-bottom:18px" id="winText"></div>
+<button class="spin-btn" style="padding:12px 30px;font-size:15px" onclick="closeWin()">Забрать</button>
+</div>
+</div>
 
-        function getUserId() {
-            const tg = window.Telegram?.WebApp;
-            if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) return tg.initDataUnsafe.user.id;
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.has('id')) return urlParams.get('id');
-            return localStorage.getItem('tg_user_id') || null;
-        }
+<div id="loader"><div class="spinner"></div>Крутим...</div>
 
-        function goBack() { window.location.href = 'index.html'; }
+<script>
+const API = 'https://bread-casino-14.onrender.com';
+const SEGMENTS = [
+  {label:'❌',value:0,color:'#2a2a2a'},
+  {label:'0.01',value:0.01,color:'#3d3d3d'},
+  {label:'0.05',value:0.05,color:'#4a4a4a'},
+  {label:'0.10',value:0.10,color:'#5a5a5a'},
+  {label:'❌',value:0,color:'#2a2a2a'},
+  {label:'0.50',value:0.50,color:'#6b5b00'},
+  {label:'❌',value:0,color:'#2a2a2a'},
+  {label:'1.00',value:1.00,color:'#f5c518'}
+];
+let userId = null, isSpinning = false, currentRot = 0;
+const canvas = document.getElementById('wheel');
+const ctx = canvas.getContext('2d');
+const n = SEGMENTS.length;
+const arc = (2*Math.PI)/n;
 
-        async function fetchBalance() {
-            if (!userId) return;
-            try {
-                const res = await fetch(API_URL + '/api/balance?user_id=' + userId);
-                const data = await res.json();
-                if (data.real !== undefined) {
-                    document.getElementById('balance-display').innerText = parseFloat(data.real).toFixed(2);
-                    document.getElementById('bonus-display').innerText = parseFloat(data.bonus).toFixed(2);
-                }
-            } catch (e) { console.log("Ошибка баланса", e); }
-        }
+function getUserId(){
+  if(window.Telegram?.WebApp?.initDataUnsafe?.user?.id) return String(window.Telegram.WebApp.initDataUnsafe.user.id);
+  const p = new URLSearchParams(location.search);
+  if(p.has('id')) return p.get('id');
+  return localStorage.getItem('tg_user_id')||null;
+}
 
-        const canvas = document.getElementById('wheelCanvas');
-        const ctx = canvas.getContext('2d');
-        const numSegments = SEGMENTS.length;
-        const arcSize = (2 * Math.PI) / numSegments;
-        const centerX = canvas.width / 2;
-        const centerY = canvas.height / 2;
-        const radius = canvas.width / 2;
+function draw(){
+  const cx=300,cy=300,r=290;
+  ctx.clearRect(0,0,600,600);
+  for(let i=0;i<n;i++){
+    const a=i*arc;
+    ctx.beginPath();
+    ctx.fillStyle=SEGMENTS[i].color;
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,a,a+arc);
+    ctx.fill();
+    ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.stroke();
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(a+arc/2);
+    ctx.textAlign='right';
+    ctx.fillStyle='#fff';
+    ctx.font='bold 32px Inter';
+    ctx.fillText(SEGMENTS[i].label,r-25,10);
+    ctx.restore();
+  }
+  ctx.beginPath();ctx.fillStyle='#111';ctx.arc(cx,cy,45,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=varGold();ctx.lineWidth=5;ctx.stroke();
+  ctx.fillStyle=varGold();ctx.font='36px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('🍞',cx,cy);
+}
+function varGold(){return '#f5c518';}
 
-        function drawWheel() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let i = 0; i < numSegments; i++) {
-                const angle = i * arcSize;
-                ctx.beginPath(); ctx.fillStyle = SEGMENTS[i].color; ctx.moveTo(centerX, centerY); ctx.arc(centerX, centerY, radius, angle, angle + arcSize); ctx.fill();
-                ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.stroke();
-                ctx.save(); ctx.translate(centerX, centerY); ctx.rotate(angle + arcSize / 2); ctx.textAlign = "right"; ctx.fillStyle = "#fff"; ctx.font = "bold 30px Montserrat"; ctx.fillText(SEGMENTS[i].label, radius - 20, 10); ctx.restore();
-            }
-            ctx.beginPath(); ctx.fillStyle = "#111"; ctx.arc(centerX, centerY, 40, 0, 2 * Math.PI); ctx.fill();
-            ctx.strokeStyle = "#ffcc00"; ctx.lineWidth = 5; ctx.stroke();
-            ctx.fillStyle = "#ffcc00"; ctx.font = "30px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("🍞", centerX, centerY);
-        }
+async function fetchBal(){
+  if(!userId) return;
+  try{
+    const r = await fetch(API+'/api/balance?user_id='+userId);
+    const d = await r.json();
+    document.getElementById('balance').textContent = (d.balance||d.real||0).toFixed(2);
+  }catch(e){}
+}
 
-        async function spinWheel() {
-            if (isSpinning || !userId) return;
-            isSpinning = true; document.getElementById('spinBtn').disabled = true; document.getElementById('loader').style.display = 'flex';
+async function spin(){
+  if(isSpinning||!userId) return;
+  isSpinning=true;
+  document.getElementById('spinBtn').disabled=true;
+  document.getElementById('loader').style.display='flex';
 
-            try {
-                const res = await fetch(API_URL + '/api/wheel/spin?user_id=' + userId, { method: 'POST' });
-                const data = await res.json();
-                document.getElementById('loader').style.display = 'none';
+  try{
+    const res = await fetch(API+'/api/wheel/spin',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user_id:userId})
+    });
+    const data = await res.json();
+    document.getElementById('loader').style.display='none';
 
-                if (data.error) { alert(data.error); isSpinning = false; document.getElementById('spinBtn').disabled = false; return; }
+    if(data.error){
+      alert(data.error);
+      isSpinning=false;
+      document.getElementById('spinBtn').disabled=false;
+      return;
+    }
 
-                const winIndex = data.win_segment;
-                const targetAngle = 360 - (winIndex * (360 / numSegments)) - (360 / numSegments / 2);
-                const totalRotation = (5 * 360) + targetAngle;
-                currentRotation += totalRotation;
-                canvas.style.transform = `rotate(${currentRotation}deg)`;
+    const idx = data.win_segment;
+    const target = 360 - (idx*(360/n)) - (360/n/2);
+    const total = 5*360 + target;
+    currentRot += total;
+    canvas.style.transform = `rotate(${currentRot}deg)`;
 
-                setTimeout(() => {
-                    fetchBalance(); 
-                    showWinModal(data.win_amount);
-                    isSpinning = false; document.getElementById('spinBtn').disabled = false;
-                }, 4200);
-            } catch (e) {
-                document.getElementById('loader').style.display = 'none';
-                alert("Ошибка сервера. Попробуйте позже.");
-                isSpinning = false; document.getElementById('spinBtn').disabled = false;
-            }
-        }
+    setTimeout(()=>{
+      fetchBal();
+      showWin(data.win_amount);
+      isSpinning=false;
+      document.getElementById('spinBtn').disabled=false;
+    },4300);
+  }catch(e){
+    document.getElementById('loader').style.display='none';
+    alert('Ошибка сервера. Попробуйте позже.');
+    isSpinning=false;
+    document.getElementById('spinBtn').disabled=false;
+  }
+}
 
-        function showWinModal(amount) {
-            const modal = document.getElementById('winModal');
-            const icon = document.getElementById('winIcon');
-            const text = document.getElementById('winAmount');
-            const desc = document.getElementById('winText');
-            if (amount > 0) {
-                icon.innerText = amount >= 1 ? "💎" : "🎉"; text.innerText = `+${amount.toFixed(2)} USDT`; text.style.color = "#00ff00"; desc.innerText = "Зачислено на БОНУСНЫЙ баланс (вейджер x3)!";
-            } else {
-                icon.innerText = "😢"; text.innerText = "0.00 USDT"; text.style.color = "#ff4444"; desc.innerText = "Повезет в следующий раз!";
-            }
-            modal.style.display = 'flex';
-        }
+function showWin(amount){
+  document.getElementById('winIcon').textContent = amount>0 ? (amount>=1?'💎':'🎉') : '😢';
+  document.getElementById('winAmount').textContent = amount>0 ? '+'+amount.toFixed(2)+' USDT' : '0.00 USDT';
+  document.getElementById('winAmount').style.color = amount>0 ? '#00e676' : '#ff5252';
+  document.getElementById('winText').textContent = amount>0 ? 'Зачислено на бонусный баланс' : 'Повезёт в следующий раз';
+  document.getElementById('winModal').style.display='flex';
+}
+function closeWin(){document.getElementById('winModal').style.display='none';}
 
-        function closeWinModal() { document.getElementById('winModal').style.display = 'none'; }
-
-        userId = getUserId();
-        if (userId) { drawWheel(); fetchBalance(); } else { document.getElementById('balance-display').innerText = "Нет ID"; }
-    </script>
+userId = getUserId();
+if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
+if(userId){draw();fetchBal();}
+else{document.getElementById('balance').textContent='Нет ID';}
+</script>
 </body>
 </html>
