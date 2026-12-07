@@ -1,981 +1,369 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>BREAD CASINO — Premium Crypto Casino</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #07070f;
-            --card: rgba(18, 18, 32, 0.75);
-            --gold: #f5c518;
-            --gold-glow: rgba(245, 197, 24, 0.45);
-            --green: #00e676;
-            --red: #ff3d57;
-            --text: #ffffff;
-            --muted: #8b8b9e;
-            --border: rgba(255, 255, 255, 0.08);
-            --radius: 20px;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>BREAD CASINO</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06060e;--card:rgba(20,20,35,.8);--gold:#f5c518;--green:#00e676;--muted:#8b8ba0;--border:rgba(255,255,255,.08)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:Inter,sans-serif;background:var(--bg);color:#fff;min-height:100vh;padding-bottom:90px;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 90% 50% at 50% -30%,rgba(245,197,24,.13),transparent),radial-gradient(ellipse 60% 40% at 100% 10%,rgba(120,40,255,.07),transparent);pointer-events:none;z-index:0}
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+.header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(6,6,14,.9);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+.logo{font-family:Orbitron,sans-serif;font-weight:900;font-size:19px;background:linear-gradient(135deg,#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:flex;align-items:center;gap:6px}
+.logo span{-webkit-text-fill-color:initial;font-size:22px}
+.balance-box{display:none;background:linear-gradient(135deg,rgba(245,197,24,.12),rgba(245,197,24,.04));border:1px solid rgba(245,197,24,.28);border-radius:40px;padding:7px 14px;text-align:right;min-width:140px}
+.balance-box .main{font-weight:800;font-size:15px}
+.balance-box .sub{font-size:10px;color:var(--gold);margin-top:1px}
 
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            overflow-x: hidden;
-            padding-bottom: 100px;
-        }
+.auth-wrap{max-width:400px;margin:28px auto;padding:0 16px;position:relative;z-index:1}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:26px 20px;text-align:center;backdrop-filter:blur(12px)}
+.auth-card h2{font-size:18px;font-weight:800;margin-bottom:6px}
+.auth-card p{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.4}
+.tg-wrap{display:flex;justify-content:center;margin-bottom:6px}
+.divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--muted);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.manual{display:flex;gap:8px}
+.manual input{flex:1;background:rgba(0,0,0,.45);border:1px solid var(--border);border-radius:12px;padding:12px;color:#fff;font-size:15px;outline:none;font-family:inherit}
+.manual input:focus{border-color:var(--gold)}
+.manual button{background:var(--gold);color:#000;border:none;border-radius:12px;padding:0 16px;font-weight:700;cursor:pointer}
 
-        /* Background effects */
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background: 
-                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(245, 197, 24, 0.12), transparent),
-                radial-gradient(ellipse 60% 40% at 100% 0%, rgba(120, 0, 255, 0.08), transparent),
-                radial-gradient(ellipse 50% 30% at 0% 100%, rgba(0, 230, 118, 0.05), transparent);
-            pointer-events: none;
-            z-index: 0;
-        }
+.main{display:none;max-width:480px;margin:0 auto;padding:14px 14px 0;position:relative;z-index:1}
+.promo{background:linear-gradient(90deg,rgba(245,197,24,.14),rgba(255,120,0,.08));border:1px solid rgba(245,197,24,.22);border-radius:16px;padding:13px 15px;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.promo .ico{font-size:26px}
+.promo strong{display:block;font-size:13px;color:var(--gold)}
+.promo span{font-size:11px;color:var(--muted)}
 
-        /* ===== HEADER ===== */
-        .header {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 14px 16px;
-            background: rgba(7, 7, 15, 0.85);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border);
-        }
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.btn{padding:14px;border:none;border-radius:15px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn-dep{background:linear-gradient(135deg,#00c853,#009940);color:#fff;box-shadow:0 5px 18px rgba(0,200,83,.3)}
+.btn-wd{background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--border)}
 
-        .logo {
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 800;
-            font-size: 20px;
-            letter-spacing: -0.5px;
-            background: linear-gradient(135deg, #fff 0%, var(--gold) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
+.currencies{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px}
+.cur{flex:0 0 auto;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--muted)}
+.cur b{color:#fff;font-weight:700}
 
-        .logo span { font-size: 22px; -webkit-text-fill-color: initial; }
+.label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;padding-left:2px}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:20px}
+.gcard{position:relative;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px 10px 14px;text-align:center;text-decoration:none;color:#fff;overflow:hidden;transition:.25s;backdrop-filter:blur(8px)}
+.gcard:hover{border-color:rgba(245,197,24,.4);transform:translateY(-2px);box-shadow:0 8px 22px rgba(245,197,24,.1)}
+.gcard:active{transform:scale(.96)}
+.gcard.feat{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;padding:16px;background:linear-gradient(135deg,rgba(245,197,24,.1),rgba(255,140,0,.05));border-color:rgba(245,197,24,.3)}
+.gicon{font-size:38px;margin-bottom:6px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.feat .gicon{font-size:44px;margin:0}
+.gtitle{font-size:13px;font-weight:700}
+.feat .gtitle{font-size:17px;color:var(--gold);font-weight:800}
+.badge{position:absolute;top:8px;right:8px;background:var(--gold);color:#000;font-size:9px;font-weight:800;padding:2px 6px;border-radius:6px}
 
-        .balance-pill {
-            display: none;
-            background: linear-gradient(135deg, rgba(245,197,24,0.15), rgba(245,197,24,0.05));
-            border: 1px solid rgba(245,197,24,0.3);
-            border-radius: 50px;
-            padding: 8px 14px;
-            text-align: right;
-            min-width: 130px;
-        }
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:40;display:none;justify-content:space-around;padding:9px 0 max(10px,env(safe-area-inset-bottom));background:rgba(6,6,14,.94);backdrop-filter:blur(18px);border-top:1px solid var(--border)}
+.nav{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:10px;font-weight:500;cursor:pointer;min-width:58px}
+.nav.active{color:var(--gold)}
+.nav .ico{font-size:20px}
 
-        .balance-pill .main {
-            font-weight: 800;
-            font-size: 16px;
-            color: #fff;
-        }
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:100;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(6px)}
+.modal{background:#12121e;border:1px solid rgba(245,197,24,.22);border-radius:22px;padding:24px 20px;width:100%;max-width:350px;text-align:center;animation:pop .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{opacity:0;transform:scale(.88) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal h3{font-size:17px;font-weight:800;color:var(--gold);margin-bottom:6px}
+.modal p{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.4}
+.modal input{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:12px;padding:13px;color:#fff;font-size:17px;font-weight:600;text-align:center;margin-bottom:12px;outline:none;font-family:inherit}
+.modal input:focus{border-color:var(--gold)}
+.mbtn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;margin-bottom:7px}
+.mbtn.pri{background:linear-gradient(135deg,var(--gold),#e6a800);color:#000}
+.mbtn.sec{background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--border)}
 
-        .balance-pill .sub {
-            font-size: 11px;
-            color: var(--gold);
-            margin-top: 1px;
-        }
+.ref-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.ref-item{background:rgba(245,197,24,.07);border:1px solid rgba(245,197,24,.15);border-radius:12px;padding:10px 4px}
+.ref-item .p{font-size:18px;font-weight:900;color:var(--gold);font-family:Orbitron,sans-serif}
+.ref-item .l{font-size:9px;color:var(--muted);margin-top:2px}
+.ref-box{background:rgba(0,0,0,.35);border:1px dashed rgba(245,197,24,.35);border-radius:10px;padding:10px;font-size:11px;color:var(--green);word-break:break-all;margin:10px 0 12px;line-height:1.35}
 
-        /* ===== AUTH SECTION ===== */
-        .auth-section {
-            max-width: 420px;
-            margin: 24px auto 0;
-            padding: 0 16px;
-        }
+.ach{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.ach-item{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:11px}
+.ach-item.done{border-color:rgba(0,230,118,.3);background:rgba(0,230,118,.06)}
+.ach-item .t{font-weight:700;margin-bottom:2px}
+.ach-item .d{color:var(--muted);font-size:10px}
 
-        .auth-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 24px 20px;
-            text-align: center;
-            backdrop-filter: blur(12px);
-        }
-
-        .auth-card h2 {
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-
-        .auth-card p {
-            font-size: 13px;
-            color: var(--muted);
-            margin-bottom: 18px;
-            line-height: 1.4;
-        }
-
-        .auth-divider {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin: 18px 0;
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .auth-divider::before,
-        .auth-divider::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: var(--border);
-        }
-
-        .manual-login {
-            display: flex;
-            gap: 8px;
-        }
-
-        .manual-login input {
-            flex: 1;
-            background: rgba(0,0,0,0.4);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 12px 14px;
-            color: #fff;
-            font-size: 15px;
-            font-family: inherit;
-            outline: none;
-        }
-
-        .manual-login input:focus {
-            border-color: var(--gold);
-        }
-
-        .manual-login button {
-            background: var(--gold);
-            color: #000;
-            border: none;
-            border-radius: 12px;
-            padding: 0 18px;
-            font-weight: 700;
-            font-size: 14px;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        /* ===== MAIN CONTENT (after login) ===== */
-        .main-content {
-            display: none;
-            max-width: 480px;
-            margin: 0 auto;
-            padding: 16px 16px 0;
-            position: relative;
-            z-index: 1;
-        }
-
-        /* Action buttons */
-        .action-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 22px;
-        }
-
-        .action-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 15px;
-            border-radius: 16px;
-            font-weight: 700;
-            font-size: 15px;
-            border: none;
-            cursor: pointer;
-            font-family: inherit;
-            transition: transform 0.15s, box-shadow 0.15s;
-        }
-
-        .action-btn:active { transform: scale(0.97); }
-
-        .action-btn.deposit {
-            background: linear-gradient(135deg, #00c853, #00a040);
-            color: #fff;
-            box-shadow: 0 6px 20px rgba(0, 200, 83, 0.35);
-        }
-
-        .action-btn.withdraw {
-            background: rgba(255,255,255,0.06);
-            color: #fff;
-            border: 1px solid var(--border);
-        }
-
-        /* Section title */
-        .section-label {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 1.2px;
-            margin-bottom: 12px;
-            padding-left: 4px;
-        }
-
-        /* Games grid */
-        .games-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 24px;
-        }
-
-        .game-card {
-            position: relative;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 20px 12px 16px;
-            text-align: center;
-            text-decoration: none;
-            color: #fff;
-            overflow: hidden;
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            backdrop-filter: blur(8px);
-        }
-
-        .game-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, rgba(255,255,255,0.03), transparent);
-            pointer-events: none;
-        }
-
-        .game-card:active {
-            transform: scale(0.96);
-        }
-
-        .game-card:hover {
-            border-color: rgba(245,197,24,0.4);
-            box-shadow: 0 8px 25px rgba(245,197,24,0.12);
-            transform: translateY(-2px);
-        }
-
-        .game-card.featured {
-            grid-column: 1 / -1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 16px;
-            padding: 18px 20px;
-            background: linear-gradient(135deg, rgba(245,197,24,0.12), rgba(255,140,0,0.06));
-            border-color: rgba(245,197,24,0.35);
-        }
-
-        .game-icon {
-            font-size: 40px;
-            margin-bottom: 8px;
-            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
-            line-height: 1;
-        }
-
-        .featured .game-icon {
-            font-size: 46px;
-            margin: 0;
-        }
-
-        .game-title {
-            font-size: 14px;
-            font-weight: 700;
-            letter-spacing: 0.2px;
-        }
-
-        .featured .game-title {
-            font-size: 18px;
-            font-weight: 800;
-            color: var(--gold);
-        }
-
-        .game-badge {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: var(--gold);
-            color: #000;
-            font-size: 9px;
-            font-weight: 800;
-            padding: 3px 7px;
-            border-radius: 6px;
-            letter-spacing: 0.5px;
-        }
-
-        /* Promo banner */
-        .promo-banner {
-            background: linear-gradient(90deg, rgba(245,197,24,0.15), rgba(255,100,0,0.1));
-            border: 1px solid rgba(245,197,24,0.25);
-            border-radius: 16px;
-            padding: 14px 16px;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .promo-banner .icon { font-size: 28px; }
-        .promo-banner .text { flex: 1; }
-        .promo-banner .text strong {
-            display: block;
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--gold);
-        }
-        .promo-banner .text span {
-            font-size: 12px;
-            color: var(--muted);
-        }
-
-        /* Bottom navigation */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            z-index: 90;
-            display: flex;
-            justify-content: space-around;
-            padding: 10px 0 max(12px, env(safe-area-inset-bottom));
-            background: rgba(7, 7, 15, 0.92);
-            backdrop-filter: blur(20px);
-            border-top: 1px solid var(--border);
-        }
-
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 3px;
-            color: var(--muted);
-            font-size: 10px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: color 0.2s;
-            min-width: 60px;
-        }
-
-        .nav-item.active { color: var(--gold); }
-        .nav-item .ico { font-size: 22px; line-height: 1; }
-
-        /* ===== MODALS ===== */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.8);
-            z-index: 200;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            backdrop-filter: blur(6px);
-        }
-
-        .modal {
-            background: #12121e;
-            border: 1px solid rgba(245,197,24,0.25);
-            border-radius: 24px;
-            padding: 28px 22px;
-            width: 100%;
-            max-width: 360px;
-            text-align: center;
-            animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        @keyframes modalPop {
-            from { opacity: 0; transform: scale(0.88) translateY(30px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-
-        .modal h3 {
-            font-size: 18px;
-            font-weight: 800;
-            color: var(--gold);
-            margin-bottom: 6px;
-        }
-
-        .modal p {
-            font-size: 13px;
-            color: var(--muted);
-            margin-bottom: 18px;
-            line-height: 1.45;
-        }
-
-        .modal input[type="number"],
-        .modal input[type="text"] {
-            width: 100%;
-            background: rgba(0,0,0,0.45);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 14px;
-            color: #fff;
-            font-size: 18px;
-            font-weight: 600;
-            text-align: center;
-            font-family: inherit;
-            margin-bottom: 14px;
-            outline: none;
-        }
-
-        .modal input:focus { border-color: var(--gold); }
-
-        .modal-btn {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 14px;
-            font-weight: 700;
-            font-size: 15px;
-            cursor: pointer;
-            font-family: inherit;
-            margin-bottom: 8px;
-            transition: transform 0.15s;
-        }
-
-        .modal-btn:active { transform: scale(0.98); }
-
-        .modal-btn.primary {
-            background: linear-gradient(135deg, var(--gold), #e6a800);
-            color: #000;
-            box-shadow: 0 4px 15px rgba(245,197,24,0.3);
-        }
-
-        .modal-btn.secondary {
-            background: rgba(255,255,255,0.06);
-            color: #fff;
-            border: 1px solid var(--border);
-        }
-
-        /* Profile specific */
-        .ref-levels {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin: 16px 0;
-        }
-
-        .ref-level {
-            background: rgba(245,197,24,0.07);
-            border: 1px solid rgba(245,197,24,0.18);
-            border-radius: 14px;
-            padding: 12px 6px;
-        }
-
-        .ref-level .pct {
-            font-size: 20px;
-            font-weight: 900;
-            color: var(--gold);
-            font-family: 'Orbitron', sans-serif;
-        }
-
-        .ref-level .lbl {
-            font-size: 10px;
-            color: var(--muted);
-            margin-top: 3px;
-        }
-
-        .ref-link-box {
-            background: rgba(0,0,0,0.4);
-            border: 1px dashed rgba(245,197,24,0.4);
-            border-radius: 12px;
-            padding: 12px;
-            font-size: 12px;
-            color: var(--green);
-            word-break: break-all;
-            margin: 12px 0 16px;
-            line-height: 1.4;
-        }
-
-        /* Loader */
-        #loader {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.88);
-            z-index: 300;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .spinner {
-            width: 46px;
-            height: 46px;
-            border: 3px solid rgba(245,197,24,0.2);
-            border-top-color: var(--gold);
-            border-radius: 50%;
-            animation: spin 0.75s linear infinite;
-        }
-
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .tg-widget-wrap {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 4px;
-        }
-    </style>
+#loader{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.spinner{width:42px;height:42px;border:3px solid rgba(245,197,24,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body>
+<header class="header">
+  <div class="logo"><span>🍞</span> BREAD</div>
+  <div class="balance-box" id="balBox">
+    <div class="main"><span id="balMain">0.00</span> USDT</div>
+    <div class="sub">Бонус: <span id="balBonus">0.00</span></div>
+  </div>
+</header>
 
-    <!-- HEADER -->
-    <header class="header">
-        <div class="logo"><span>🍞</span> BREAD</div>
-        <div class="balance-pill" id="balancePill">
-            <div class="main"><span id="balanceDisplay">0.00</span> USDT</div>
-            <div class="sub">Бонус: <span id="bonusDisplay">0.00</span></div>
-        </div>
-    </header>
-
-    <!-- AUTH (показывается если не залогинен) -->
-    <section class="auth-section" id="authSection">
-        <div class="auth-card">
-            <h2>Добро пожаловать</h2>
-            <p>Войдите, чтобы играть и получать бонусы.<br>Реферальная система 10% → 3% → 1%</p>
-
-            <!-- Официальная кнопка Telegram Login -->
-            <div class="tg-widget-wrap" id="tgWidget">
-                <script async src="https://telegram.org/js/telegram-widget.js?22"
-                    data-telegram-login="Poblatoh_bot"
-                    data-size="large"
-                    data-radius="12"
-                    data-auth-url=""
-                    data-request-access="write"></script>
-            </div>
-
-            <div class="auth-divider">или</div>
-
-            <div class="manual-login">
-                <input type="text" id="manualIdInput" placeholder="Ваш Telegram ID" inputmode="numeric">
-                <button onclick="loginById()">Войти</button>
-            </div>
-            <p style="margin-top:14px; font-size:11px; color:#666;">
-                ID можно узнать у бота @userinfobot
-            </p>
-        </div>
-    </section>
-
-    <!-- MAIN CONTENT (после входа) -->
-    <main class="main-content" id="mainContent">
-
-        <!-- Promo -->
-        <div class="promo-banner">
-            <div class="icon">🎁</div>
-            <div class="text">
-                <strong>Бонус на первый депозит</strong>
-                <span>До +50% + фриспины</span>
-            </div>
-        </div>
-
-        <!-- Deposit / Withdraw -->
-        <div class="action-row">
-            <button class="action-btn deposit" onclick="openModal('deposit')">
-                💳 Пополнить
-            </button>
-            <button class="action-btn withdraw" onclick="openModal('withdraw')">
-                💸 Вывести
-            </button>
-        </div>
-
-        <div class="section-label">Популярные игры</div>
-
-        <div class="games-grid">
-            <!-- Featured -->
-            <a href="wheel.html" class="game-card featured">
-                <div class="game-icon">🎡</div>
-                <div class="game-title">Колесо Фортуны</div>
-            </a>
-
-            <a href="slots.html" class="game-card">
-                <div class="game-badge">HOT</div>
-                <div class="game-icon">🎰</div>
-                <div class="game-title">Deluxe Slots</div>
-            </a>
-
-            <a href="crash.html" class="game-card">
-                <div class="game-icon">🚀</div>
-                <div class="game-title">Crash</div>
-            </a>
-
-            <a href="plinko.html" class="game-card">
-                <div class="game-icon">🔵</div>
-                <div class="game-title">Plinko</div>
-            </a>
-
-            <a href="mines.html" class="game-card">
-                <div class="game-icon">💣</div>
-                <div class="game-title">Мины</div>
-            </a>
-
-            <a href="lottery.html" class="game-card">
-                <div class="game-icon">🎟️</div>
-                <div class="game-title">Лотерея</div>
-            </a>
-
-            <a href="clicker.html" class="game-card">
-                <div class="game-icon">🪙</div>
-                <div class="game-title">Кликер</div>
-            </a>
-
-            <!-- Новые игры (пока заглушки, можно будет допилить) -->
-            <a href="#" class="game-card" onclick="alert('Скоро! Dice уже в разработке'); return false;">
-                <div class="game-badge">NEW</div>
-                <div class="game-icon">🎲</div>
-                <div class="game-title">Dice</div>
-            </a>
-
-            <a href="#" class="game-card" onclick="alert('Скоро! Coin Flip уже в разработке'); return false;">
-                <div class="game-badge">NEW</div>
-                <div class="game-icon">🪙</div>
-                <div class="game-title">Coin Flip</div>
-            </a>
-        </div>
-    </main>
-
-    <!-- BOTTOM NAV -->
-    <nav class="bottom-nav" id="bottomNav" style="display:none;">
-        <div class="nav-item active">
-            <div class="ico">🏠</div>
-            <div>Игры</div>
-        </div>
-        <div class="nav-item" onclick="openProfile()">
-            <div class="ico">👤</div>
-            <div>Профиль</div>
-        </div>
-        <div class="nav-item" onclick="window.location.reload()">
-            <div class="ico">🔄</div>
-            <div>Обновить</div>
-        </div>
-    </nav>
-
-    <!-- DEPOSIT / WITHDRAW MODAL -->
-    <div class="modal-overlay" id="actionModal">
-        <div class="modal">
-            <h3 id="modalTitle">Пополнение</h3>
-            <p id="modalHint">Введите сумму в USDT</p>
-            <input type="number" id="amountInput" value="5" step="0.1" min="0.05">
-            <button class="modal-btn primary" onclick="submitAction()">Подтвердить</button>
-            <button class="modal-btn secondary" onclick="closeModal()">Отмена</button>
-        </div>
+<section class="auth-wrap" id="auth">
+  <div class="auth-card">
+    <h2>Добро пожаловать</h2>
+    <p>Войдите, чтобы играть и получать бонусы<br>Рефералка 10% → 3% → 1%</p>
+    <div class="tg-wrap" id="tgWidget">
+      <script async src="https://telegram.org/js/telegram-widget.js?22" data-telegram-login="Poblatoh_bot" data-size="large" data-radius="12" data-auth-url="" data-request-access="write"></script>
     </div>
-
-    <!-- WAITING PAYMENT -->
-    <div class="modal-overlay" id="waitingModal">
-        <div class="modal">
-            <h3>Ожидание оплаты</h3>
-            <p>Оплатите счёт в открывшемся окне.<br>После оплаты нажмите кнопку ниже — баланс обновится.</p>
-            <button class="modal-btn primary" id="checkPayBtn" onclick="checkPaymentStatus()">✅ Я оплатил</button>
-            <button class="modal-btn secondary" onclick="closeWaiting()">Закрыть</button>
-        </div>
+    <div class="divider">или</div>
+    <div class="manual">
+      <input type="text" id="manId" placeholder="Telegram ID" inputmode="numeric">
+      <button onclick="loginId()">Войти</button>
     </div>
+    <p style="margin-top:12px;font-size:11px;color:#555">ID можно узнать у @userinfobot</p>
+  </div>
+</section>
 
-    <!-- PROFILE -->
-    <div class="modal-overlay" id="profileModal">
-        <div class="modal">
-            <h3>👤 Профиль</h3>
-            <p>Ваш ID: <strong id="userIdDisplay" style="color:#aaa;">—</strong></p>
+<main class="main" id="main">
+  <div class="promo">
+    <div class="ico">🎁</div>
+    <div><strong>Бонус на первый депозит</strong><span>До +50% + фриспины</span></div>
+  </div>
 
-            <div class="ref-levels">
-                <div class="ref-level">
-                    <div class="pct">10%</div>
-                    <div class="lbl">1 уровень</div>
-                </div>
-                <div class="ref-level">
-                    <div class="pct">3%</div>
-                    <div class="lbl">2 уровень</div>
-                </div>
-                <div class="ref-level">
-                    <div class="pct">1%</div>
-                    <div class="lbl">3 уровень</div>
-                </div>
-            </div>
+  <div class="actions">
+    <button class="btn btn-dep" onclick="openModal('deposit')">💳 Пополнить</button>
+    <button class="btn btn-wd" onclick="openModal('withdraw')">💸 Вывести</button>
+  </div>
 
-            <p style="font-size:12px; margin-bottom:4px;">Реферальная ссылка:</p>
-            <div class="ref-link-box" id="refLink">—</div>
+  <div class="currencies" id="curs">
+    <div class="cur">≈ <b id="rub">—</b> ₽</div>
+    <div class="cur">≈ <b id="usd">—</b> $</div>
+    <div class="cur">≈ <b id="eur">—</b> €</div>
+  </div>
 
-            <button class="modal-btn primary" onclick="copyRef()">Скопировать ссылку</button>
-            <button class="modal-btn secondary" onclick="closeProfile()">Закрыть</button>
-        </div>
+  <div class="label">Игры</div>
+  <div class="games">
+    <a href="wheel.html" class="gcard feat"><div class="gicon">🎡</div><div class="gtitle">Колесо Фортуны</div></a>
+    <a href="slots.html" class="gcard"><div class="badge">HOT</div><div class="gicon">🎰</div><div class="gtitle">Deluxe Slots</div></a>
+    <a href="crash.html" class="gcard"><div class="gicon">🚀</div><div class="gtitle">Crash</div></a>
+    <a href="plinko.html" class="gcard"><div class="gicon">🔵</div><div class="gtitle">Plinko</div></a>
+    <a href="mines.html" class="gcard"><div class="gicon">💣</div><div class="gtitle">Мины</div></a>
+    <a href="lottery.html" class="gcard"><div class="gicon">🎟️</div><div class="gtitle">Лотерея</div></a>
+    <a href="roulette.html" class="gcard"><div class="badge">NEW</div><div class="gicon">🔴</div><div class="gtitle">Рулетка</div></a>
+    <a href="btc.html" class="gcard"><div class="badge">NEW</div><div class="gicon">₿</div><div class="gtitle">BTC Прогноз</div></a>
+    <a href="clicker.html" class="gcard"><div class="gicon">🪙</div><div class="gtitle">Кликер</div></a>
+  </div>
+</main>
+
+<nav class="bottom" id="bottom">
+  <div class="nav active"><div class="ico">🏠</div>Игры</div>
+  <div class="nav" onclick="openProfile()"><div class="ico">👤</div>Профиль</div>
+  <div class="nav" onclick="location.reload()"><div class="ico">🔄</div>Обновить</div>
+</nav>
+
+<!-- Deposit/Withdraw -->
+<div class="modal-bg" id="actModal">
+  <div class="modal">
+    <h3 id="mTitle">Пополнение</h3>
+    <p id="mHint">Введите сумму USDT</p>
+    <input type="number" id="amount" value="5" step="0.1" min="0.05">
+    <button class="mbtn pri" onclick="submitAct()">Подтвердить</button>
+    <button class="mbtn sec" onclick="closeModal()">Отмена</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="waitModal">
+  <div class="modal">
+    <h3>Ожидание оплаты</h3>
+    <p>Оплатите счёт. После оплаты нажмите кнопку — баланс обновится.</p>
+    <button class="mbtn pri" id="checkBtn" onclick="checkPay()">✅ Я оплатил</button>
+    <button class="mbtn sec" onclick="closeWait()">Закрыть</button>
+  </div>
+</div>
+
+<!-- Profile -->
+<div class="modal-bg" id="profModal">
+  <div class="modal">
+    <h3>👤 Профиль</h3>
+    <p>ID: <b id="uid" style="color:#aaa">—</b></p>
+    <div class="ref-grid">
+      <div class="ref-item"><div class="p">10%</div><div class="l">1 уровень</div></div>
+      <div class="ref-item"><div class="p">3%</div><div class="l">2 уровень</div></div>
+      <div class="ref-item"><div class="p">1%</div><div class="l">3 уровень</div></div>
     </div>
+    <div class="ref-box" id="refLink">—</div>
+    <button class="mbtn pri" onclick="copyRef()">Скопировать ссылку</button>
 
-    <!-- LOADER -->
-    <div id="loader">
-        <div class="spinner"></div>
-        <div style="color:var(--gold); font-weight:700; font-size:15px;">Обработка...</div>
-    </div>
+    <div class="label" style="margin-top:14px;text-align:left">Достижения</div>
+    <div class="ach" id="achs"></div>
 
-    <script>
-        // ================== CONFIG ==================
-        const API_URL = 'https://bread-casino-14.onrender.com';
-        const BOT_USERNAME = 'Poblatoh_bot';
+    <button class="mbtn sec" onclick="closeProfile()">Закрыть</button>
+  </div>
+</div>
 
-        // ================== STATE ==================
-        let currentInvoiceId = null;
-        let actionType = '';
+<div id="loader"><div class="spinner"></div><div style="color:var(--gold);font-weight:700">Обработка...</div></div>
 
-        // ================== HELPERS ==================
-        function getUserId() {
-            if (window.Telegram?.WebApp?.initDataUnsafe?.user?.id) {
-                return String(window.Telegram.WebApp.initDataUnsafe.user.id);
-            }
-            const params = new URLSearchParams(window.location.search);
-            if (params.has('id')) return params.get('id');
-            return localStorage.getItem('tg_user_id') || '';
-        }
+<script>
+const API='https://bread-casino-14.onrender.com';
+const BOT='Poblatoh_bot';
+let invId=null, actType='';
 
-        function setUserId(id) {
-            if (id) localStorage.setItem('tg_user_id', String(id));
-        }
+function uid(){
+  if(window.Telegram?.WebApp?.initDataUnsafe?.user?.id) return String(Telegram.WebApp.initDataUnsafe.user.id);
+  const p=new URLSearchParams(location.search);
+  if(p.has('id')) return p.get('id');
+  return localStorage.getItem('tg_user_id')||'';
+}
+function setUid(id){if(id) localStorage.setItem('tg_user_id',String(id));}
+function showL(){document.getElementById('loader').style.display='flex'}
+function hideL(){document.getElementById('loader').style.display='none'}
 
-        function showLoader() {
-            document.getElementById('loader').style.display = 'flex';
-        }
-        function hideLoader() {
-            document.getElementById('loader').style.display = 'none';
-        }
+async function api(ep,method='GET',body=null){
+  let url=API+ep;
+  const id=uid();
+  if(id) url+=(url.includes('?')?'&':'?')+'user_id='+id;
+  const o={method};
+  if(method==='GET'&&body){for(const k in body) url+='&'+k+'='+encodeURIComponent(body[k]);}
+  else if(body&&method!=='GET'){o.headers={'Content-Type':'application/json'};o.body=JSON.stringify({...body,user_id:id});}
+  const r=await fetch(url,o);
+  const t=await r.text();
+  let d; try{d=JSON.parse(t)}catch{throw new Error('Не JSON')}
+  if(!r.ok) throw new Error(d.error||'Ошибка');
+  return d;
+}
 
-        async function apiRequest(endpoint, method = 'GET', body = null) {
-            let url = API_URL + endpoint;
-            const uid = getUserId();
-            if (uid) url += (url.includes('?') ? '&' : '?') + 'user_id=' + uid;
+async function init(){
+  const tg=window.Telegram?.WebApp;
+  if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#06060e');tg.setBackgroundColor('#06060e')}catch(e){}}
+  const sc=document.querySelector('#tgWidget script');
+  if(sc) sc.setAttribute('data-auth-url',location.href.split('?')[0]);
 
-            const opts = { method };
-            if (method === 'GET' && body) {
-                for (const k in body) url += '&' + k + '=' + encodeURIComponent(body[k]);
-            } else if (body && method !== 'GET') {
-                opts.headers = { 'Content-Type': 'application/json' };
-                opts.body = JSON.stringify({ ...body, user_id: uid });
-            }
+  let id=uid();
+  const p=new URLSearchParams(location.search);
+  if(p.has('id')){id=p.get('id');setUid(id);history.replaceState({},'',location.pathname)}
+  if(window.Telegram?.WebApp?.initDataUnsafe?.user){id=String(Telegram.WebApp.initDataUnsafe.user.id);setUid(id)}
 
-            const res = await fetch(url, opts);
-            const text = await res.text();
-            let data;
-            try { data = JSON.parse(text); } catch { throw new Error('Сервер вернул не JSON'); }
-            if (!res.ok) throw new Error(data.error || 'Ошибка сервера');
-            return data;
-        }
+  if(id){
+    showMain(id);
+    const ref=p.get('ref_id')||(p.get('start')||'').replace('ref_','');
+    try{await api('/api/register','POST',{ref_id:ref||null})}catch(e){}
+    updateBal();
+    loadRates();
+  }
+}
 
-        // ================== INIT ==================
-        async function initApp() {
-            const tg = window.Telegram?.WebApp;
-            if (tg) {
-                tg.ready();
-                tg.expand();
-                try {
-                    tg.setHeaderColor('#07070f');
-                    tg.setBackgroundColor('#07070f');
-                } catch(e) {}
-            }
+function showMain(id){
+  document.getElementById('auth').style.display='none';
+  document.getElementById('main').style.display='block';
+  document.getElementById('balBox').style.display='block';
+  document.getElementById('bottom').style.display='flex';
+  document.getElementById('uid').textContent=id;
+  document.getElementById('refLink').textContent=`https://t.me/${BOT}?start=ref_${id}`;
+  renderAchs();
+}
 
-            // Устанавливаем правильный auth-url для Telegram Widget
-            const widgetScript = document.querySelector('#tgWidget script');
-            if (widgetScript) {
-                widgetScript.setAttribute('data-auth-url', window.location.href.split('?')[0]);
-            }
+function loginId(){
+  const v=document.getElementById('manId').value.trim();
+  if(!v||!/^\d+$/.test(v)) return alert('Введите числовой Telegram ID');
+  setUid(v);showMain(v);updateBal();loadRates();
+  api('/api/register','POST',{}).catch(()=>{});
+}
 
-            let userId = getUserId();
+async function updateBal(){
+  try{
+    const d=await api('/api/balance');
+    const m=parseFloat(d.balance??d.real??0);
+    const b=parseFloat(d.bonus??0);
+    document.getElementById('balMain').textContent=m.toFixed(2);
+    document.getElementById('balBonus').textContent=b.toFixed(2);
+    window._usdt=m+b;
+    updateCurr();
+  }catch(e){document.getElementById('balMain').textContent='—'}
+}
 
-            // Обработка возврата из Telegram Login
-            const params = new URLSearchParams(window.location.search);
-            if (params.has('id')) {
-                userId = params.get('id');
-                setUserId(userId);
-                history.replaceState({}, '', location.pathname);
-            }
+async function loadRates(){
+  try{
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=rub,usd,eur');
+    const d=await r.json();
+    window._rates={rub:d.tether.rub,usd:d.tether.usd,eur:d.tether.eur};
+    updateCurr();
+  }catch(e){}
+}
+function updateCurr(){
+  if(!window._usdt||!window._rates) return;
+  document.getElementById('rub').textContent=(window._usdt*window._rates.rub).toFixed(0);
+  document.getElementById('usd').textContent=(window._usdt*window._rates.usd).toFixed(2);
+  document.getElementById('eur').textContent=(window._usdt*window._rates.eur).toFixed(2);
+}
 
-            if (window.Telegram?.WebApp?.initDataUnsafe?.user) {
-                userId = String(window.Telegram.WebApp.initDataUnsafe.user.id);
-                setUserId(userId);
-            }
+function openModal(t){
+  if(!uid()) return alert('Сначала войдите');
+  actType=t;
+  document.getElementById('mTitle').textContent=t==='deposit'?'Пополнение':'Вывод';
+  document.getElementById('mHint').textContent=t==='deposit'?'Минимум 0.05 USDT':'Минимум 3 USDT';
+  document.getElementById('amount').value=t==='deposit'?5:3;
+  document.getElementById('actModal').style.display='flex';
+}
+function closeModal(){document.getElementById('actModal').style.display='none'}
+function closeWait(){document.getElementById('waitModal').style.display='none'}
 
-            if (userId) {
-                showLoggedIn(userId);
-                // Регистрация + реферал
-                const ref = params.get('ref_id') || (params.get('start') || '').replace('ref_', '');
-                try {
-                    await apiRequest('/api/register', 'POST', { ref_id: ref || null });
-                } catch (e) {}
-                updateBalanceUI();
-            }
-        }
+async function submitAct(){
+  const amount=parseFloat(document.getElementById('amount').value);
+  if(!amount||amount<=0) return alert('Введите сумму');
+  closeModal();
+  if(actType==='deposit'){
+    const isTg=!!(window.Telegram?.WebApp?.initData);
+    let w=null;
+    if(!isTg){w=window.open('about:blank','_blank');if(w)w.document.write('<h3 style="font-family:sans-serif;padding:40px;text-align:center">Создаём счёт...</h3>')}
+    showL();
+    try{
+      const res=await api('/api/topup','GET',{amount});
+      hideL();
+      if(res.pay_url){
+        invId=res.invoice_id;
+        if(isTg) location.href=res.pay_url;
+        else{if(w)w.location.href=res.pay_url;else window.open(res.pay_url,'_blank');document.getElementById('waitModal').style.display='flex'}
+      }else{if(w)w.close();alert('Не удалось создать счёт')}
+    }catch(e){hideL();if(w)w.close();alert('Ошибка: '+e.message)}
+  }else{
+    showL();
+    try{await api('/api/withdraw','POST',{amount});hideL();alert('✅ Заявка принята');updateBal()}
+    catch(e){hideL();alert('Ошибка: '+e.message)}
+  }
+}
 
-        function showLoggedIn(userId) {
-            document.getElementById('authSection').style.display = 'none';
-            document.getElementById('mainContent').style.display = 'block';
-            document.getElementById('balancePill').style.display = 'block';
-            document.getElementById('bottomNav').style.display = 'flex';
-            document.getElementById('userIdDisplay').textContent = userId;
-            document.getElementById('refLink').textContent = `https://t.me/${BOT_USERNAME}?start=ref_${userId}`;
-        }
+async function checkPay(){
+  if(!invId) return alert('Счёт не найден');
+  const btn=document.getElementById('checkBtn');
+  const old=btn.textContent;btn.textContent='Проверяем...';btn.disabled=true;
+  try{
+    const res=await api('/api/check_payment/'+invId);
+    if(res.paid){alert('🎉 Оплата получена!');closeWait();updateBal();addAch('first_dep')}
+    else alert('⏳ Ещё не поступила. Подождите 1-2 мин.')
+  }catch(e){alert('Ошибка: '+e.message)}
+  finally{btn.textContent=old;btn.disabled=false}
+}
 
-        function loginById() {
-            const id = document.getElementById('manualIdInput').value.trim();
-            if (!id || !/^\d+$/.test(id)) {
-                alert('Введите корректный числовой Telegram ID');
-                return;
-            }
-            setUserId(id);
-            showLoggedIn(id);
-            updateBalanceUI();
-            // Регистрация
-            apiRequest('/api/register', 'POST', {}).catch(() => {});
-        }
+function openProfile(){if(!uid())return alert('Войдите');document.getElementById('profModal').style.display='flex';renderAchs()}
+function closeProfile(){document.getElementById('profModal').style.display='none'}
+function copyRef(){
+  const t=document.getElementById('refLink').textContent;
+  navigator.clipboard.writeText(t).then(()=>alert('Скопировано!')).catch(()=>prompt('Скопируйте:',t));
+}
 
-        async function updateBalanceUI() {
-            try {
-                const data = await apiRequest('/api/balance');
-                const main = parseFloat(data.balance ?? data.real ?? 0);
-                const bonus = parseFloat(data.bonus ?? 0);
-                document.getElementById('balanceDisplay').textContent = main.toFixed(2);
-                document.getElementById('bonusDisplay').textContent = bonus.toFixed(2);
-            } catch (e) {
-                document.getElementById('balanceDisplay').textContent = '—';
-            }
-        }
+const ACHS=[
+  {id:'first_dep',t:'Первый депозит',d:'Пополнил баланс'},
+  {id:'spin_wheel',t:'Колесо удачи',d:'Крутил колесо'},
+  {id:'play_slots',t:'Слот-мастер',d:'Играл в слоты'},
+  {id:'roulette',t:'Рулетка',d:'Сыграл в рулетку'},
+  {id:'btc',t:'Оракул BTC',d:'Сделал прогноз BTC'}
+];
+function getAchs(){try{return JSON.parse(localStorage.getItem('bread_achs')||'[]')}catch{return[]}}
+function addAch(id){const a=getAchs();if(!a.includes(id)){a.push(id);localStorage.setItem('bread_achs',JSON.stringify(a))}}
+function renderAchs(){
+  const done=getAchs();
+  document.getElementById('achs').innerHTML=ACHS.map(x=>`
+    <div class="ach-item ${done.includes(x.id)?'done':''}">
+      <div class="t">${done.includes(x.id)?'✅':'🔒'} ${x.t}</div>
+      <div class="d">${x.d}</div>
+    </div>`).join('');
+}
 
-        // ================== MODALS ==================
-        function openModal(type) {
-            if (!getUserId()) return alert('Сначала войдите');
-            actionType = type;
-            document.getElementById('modalTitle').textContent = type === 'deposit' ? 'Пополнение' : 'Вывод средств';
-            document.getElementById('modalHint').textContent = type === 'deposit'
-                ? 'Минимум 0.05 USDT. После оплаты баланс обновится.'
-                : 'Минимум 3 USDT. Вывод доступен с основного баланса.';
-            document.getElementById('amountInput').value = type === 'deposit' ? '5' : '3';
-            document.getElementById('actionModal').style.display = 'flex';
-        }
-
-        function closeModal() {
-            document.getElementById('actionModal').style.display = 'none';
-        }
-
-        function closeWaiting() {
-            document.getElementById('waitingModal').style.display = 'none';
-        }
-
-        async function submitAction() {
-            const amount = parseFloat(document.getElementById('amountInput').value);
-            if (!amount || amount <= 0) return alert('Введите корректную сумму');
-            closeModal();
-
-            if (actionType === 'deposit') {
-                const isTg = !!(window.Telegram?.WebApp?.initData);
-                let newWin = null;
-                if (!isTg) {
-                    newWin = window.open('about:blank', '_blank');
-                    if (newWin) newWin.document.write('<h3 style="font-family:sans-serif;padding:40px;text-align:center;color:#333;">Создаём счёт...</h3>');
-                }
-
-                showLoader();
-                try {
-                    const res = await apiRequest('/api/topup', 'GET', { amount });
-                    hideLoader();
-                    if (res.pay_url) {
-                        currentInvoiceId = res.invoice_id;
-                        if (isTg) {
-                            window.location.href = res.pay_url;
-                        } else {
-                            if (newWin) newWin.location.href = res.pay_url;
-                            else window.open(res.pay_url, '_blank');
-                            document.getElementById('waitingModal').style.display = 'flex';
-                        }
-                    } else {
-                        if (newWin) newWin.close();
-                        alert('Не удалось создать счёт');
-                    }
-                } catch (e) {
-                    hideLoader();
-                    if (newWin) newWin.close();
-                    alert('Ошибка: ' + e.message);
-                }
-            } else {
-                showLoader();
-                try {
-                    await apiRequest('/api/withdraw', 'POST', { amount });
-                    hideLoader();
-                    alert('✅ Заявка на вывод принята!');
-                    updateBalanceUI();
-                } catch (e) {
-                    hideLoader();
-                    alert('Ошибка: ' + e.message);
-                }
-            }
-        }
-
-        async function checkPaymentStatus() {
-            if (!currentInvoiceId) return alert('Счёт не найден');
-            const btn = document.getElementById('checkPayBtn');
-            const old = btn.textContent;
-            btn.textContent = 'Проверяем...';
-            btn.disabled = true;
-
-            try {
-                const res = await apiRequest('/api/check_payment/' + currentInvoiceId);
-                if (res.paid) {
-                    alert('🎉 Оплата получена! Баланс зачислен.');
-                    closeWaiting();
-                    updateBalanceUI();
-                } else {
-                    alert('⏳ Оплата ещё не поступила.\nПодождите 1-2 минуты и нажмите снова.');
-                }
-            } catch (e) {
-                alert('Ошибка: ' + e.message);
-            } finally {
-                btn.textContent = old;
-                btn.disabled = false;
-            }
-        }
-
-        // ================== PROFILE ==================
-        function openProfile() {
-            if (!getUserId()) return alert('Сначала войдите');
-            document.getElementById('profileModal').style.display = 'flex';
-        }
-
-        function closeProfile() {
-            document.getElementById('profileModal').style.display = 'none';
-        }
-
-        function copyRef() {
-            const text = document.getElementById('refLink').textContent;
-            navigator.clipboard.writeText(text).then(() => {
-                alert('Ссылка скопирована!');
-            }).catch(() => {
-                prompt('Скопируйте ссылку:', text);
-            });
-        }
-
-        // ================== START ==================
-        window.addEventListener('load', initApp);
-        window.addEventListener('focus', () => {
-            if (getUserId()) updateBalanceUI();
-        });
-    </script>
+window.addEventListener('load',init);
+window.addEventListener('focus',()=>{if(uid())updateBal()});
+</script>
 </body>
 </html>
