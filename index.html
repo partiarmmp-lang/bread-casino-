@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>BREAD CASINO</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#06060e;--card:rgba(20,20,35,.85);--gold:#f5c518;--green:#00e676;--muted:#8b8ba0;--border:rgba(255,255,255,.08)}
+:root{--bg:#06060e;--card:rgba(20,20,35,.88);--gold:#f5c518;--green:#00e676;--muted:#8b8ba0;--border:rgba(255,255,255,.08)}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:Inter,sans-serif;background:var(--bg);color:#fff;min-height:100vh;padding-bottom:90px;overflow-x:hidden}
-body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 90% 50% at 50% -30%,rgba(245,197,24,.13),transparent),radial-gradient(ellipse 60% 40% at 100% 10%,rgba(120,40,255,.07),transparent);pointer-events:none;z-index:0}
-.header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(6,6,14,.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 90% 50% at 50% -30%,rgba(245,197,24,.14),transparent),radial-gradient(ellipse 50% 40% at 100% 0%,rgba(120,40,255,.08),transparent);pointer-events:none;z-index:0}
+.header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(6,6,14,.93);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
 .logo{font-family:Orbitron,sans-serif;font-weight:900;font-size:19px;background:linear-gradient(135deg,#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:flex;align-items:center;gap:6px}
 .logo span{-webkit-text-fill-color:initial;font-size:22px}
-.balance-box{display:none;background:linear-gradient(135deg,rgba(245,197,24,.12),rgba(245,197,24,.04));border:1px solid rgba(245,197,24,.28);border-radius:40px;padding:7px 14px;text-align:right;min-width:140px}
+.balance-box{display:none;background:linear-gradient(135deg,rgba(245,197,24,.14),rgba(245,197,24,.04));border:1px solid rgba(245,197,24,.3);border-radius:40px;padding:7px 14px;text-align:right;min-width:140px}
 .balance-box .main{font-weight:800;font-size:15px}
 .balance-box .sub{font-size:10px;color:var(--gold);margin-top:1px}
 .auth-wrap{max-width:400px;margin:28px auto;padding:0 16px;position:relative;z-index:1}
-.auth-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:26px 20px;text-align:center;backdrop-filter:blur(12px)}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:26px 20px;text-align:center}
 .auth-card h2{font-size:18px;font-weight:800;margin-bottom:6px}
 .auth-card p{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.4}
 .tg-wrap{display:flex;justify-content:center;margin-bottom:6px}
@@ -26,10 +26,9 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
 .manual{display:flex;gap:8px}
 .manual input{flex:1;background:rgba(0,0,0,.45);border:1px solid var(--border);border-radius:12px;padding:12px;color:#fff;font-size:15px;outline:none;font-family:inherit}
-.manual input:focus{border-color:var(--gold)}
 .manual button{background:var(--gold);color:#000;border:none;border-radius:12px;padding:0 16px;font-weight:700;cursor:pointer}
 .main{display:none;max-width:480px;margin:0 auto;padding:14px 14px 0;position:relative;z-index:1}
-.promo{background:linear-gradient(90deg,rgba(245,197,24,.14),rgba(255,120,0,.08));border:1px solid rgba(245,197,24,.22);border-radius:16px;padding:13px 15px;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.promo{background:linear-gradient(90deg,rgba(245,197,24,.15),rgba(255,120,0,.08));border:1px solid rgba(245,197,24,.25);border-radius:16px;padding:13px 15px;margin-bottom:16px;display:flex;align-items:center;gap:12px}
 .promo .ico{font-size:26px}
 .promo strong{display:block;font-size:13px;color:var(--gold)}
 .promo span{font-size:11px;color:var(--muted)}
@@ -38,29 +37,28 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .btn:active{transform:scale(.97)}
 .btn-dep{background:linear-gradient(135deg,#00c853,#009940);color:#fff;box-shadow:0 5px 18px rgba(0,200,83,.3)}
 .btn-wd{background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--border)}
-.currencies{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px}
+.currencies{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto}
 .cur{flex:0 0 auto;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--muted)}
-.cur b{color:#fff;font-weight:700}
-.label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;padding-left:2px}
+.cur b{color:#fff}
+.label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
 .games{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:20px}
-.gcard{position:relative;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px 10px 14px;text-align:center;text-decoration:none;color:#fff;overflow:hidden;transition:.25s}
+.gcard{position:relative;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px 10px 14px;text-align:center;text-decoration:none;color:#fff}
 .gcard:active{transform:scale(.96)}
-.gcard.feat{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;padding:16px;background:linear-gradient(135deg,rgba(245,197,24,.1),rgba(255,140,0,.05));border-color:rgba(245,197,24,.3)}
+.gcard.feat{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;padding:16px;background:linear-gradient(135deg,rgba(245,197,24,.12),rgba(255,140,0,.05));border-color:rgba(245,197,24,.35)}
 .gicon{font-size:38px;margin-bottom:6px}
 .feat .gicon{font-size:44px;margin:0}
 .gtitle{font-size:13px;font-weight:700}
 .feat .gtitle{font-size:17px;color:var(--gold);font-weight:800}
 .badge{position:absolute;top:8px;right:8px;background:var(--gold);color:#000;font-size:9px;font-weight:800;padding:2px 6px;border-radius:6px}
-.bottom{position:fixed;bottom:0;left:0;right:0;z-index:40;display:none;justify-content:space-around;padding:9px 0 max(10px,env(safe-area-inset-bottom));background:rgba(6,6,14,.94);backdrop-filter:blur(18px);border-top:1px solid var(--border)}
-.nav{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:10px;font-weight:500;cursor:pointer;min-width:58px}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:40;display:none;justify-content:space-around;padding:9px 0 max(10px,env(safe-area-inset-bottom));background:rgba(6,6,14,.95);backdrop-filter:blur(18px);border-top:1px solid var(--border)}
+.nav{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:10px;cursor:pointer;min-width:58px}
 .nav.active{color:var(--gold)}
 .nav .ico{font-size:20px}
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:100;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(6px)}
-.modal{background:#12121e;border:1px solid rgba(245,197,24,.22);border-radius:22px;padding:24px 20px;width:100%;max-width:350px;text-align:center}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;align-items:center;justify-content:center;padding:18px}
+.modal{background:#12121e;border:1px solid rgba(245,197,24,.25);border-radius:22px;padding:24px 20px;width:100%;max-width:350px;text-align:center}
 .modal h3{font-size:17px;font-weight:800;color:var(--gold);margin-bottom:6px}
-.modal p{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.4}
+.modal p{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.45}
 .modal input{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:12px;padding:13px;color:#fff;font-size:17px;font-weight:600;text-align:center;margin-bottom:12px;outline:none;font-family:inherit}
-.modal input:focus{border-color:var(--gold)}
 .mbtn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;margin-bottom:7px}
 .mbtn.pri{background:linear-gradient(135deg,var(--gold),#e6a800);color:#000}
 .mbtn.sec{background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--border)}
@@ -68,11 +66,12 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .ref-item{background:rgba(245,197,24,.07);border:1px solid rgba(245,197,24,.15);border-radius:12px;padding:10px 4px}
 .ref-item .p{font-size:18px;font-weight:900;color:var(--gold);font-family:Orbitron,sans-serif}
 .ref-item .l{font-size:9px;color:var(--muted);margin-top:2px}
-.ref-box{background:rgba(0,0,0,.35);border:1px dashed rgba(245,197,24,.35);border-radius:10px;padding:10px;font-size:11px;color:var(--green);word-break:break-all;margin:10px 0 12px;line-height:1.35}
+.ref-box{background:rgba(0,0,0,.35);border:1px dashed rgba(245,197,24,.35);border-radius:10px;padding:10px;font-size:11px;color:var(--green);word-break:break-all;margin:10px 0 12px}
 #loader{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:12px}
 .spinner{width:42px;height:42px;border:3px solid rgba(245,197,24,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #autoStatus{font-size:12px;color:var(--gold);margin:8px 0;min-height:18px}
+.paylink{display:none;margin-top:8px;word-break:break-all;font-size:11px;color:#7ec8ff}
 </style>
 </head>
 <body>
@@ -87,7 +86,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 <section class="auth-wrap" id="auth">
   <div class="auth-card">
     <h2>Добро пожаловать</h2>
-    <p>Войдите, чтобы играть и получать бонусы<br>Рефералка 10% → 3% → 1%</p>
+    <p>Войдите, чтобы играть<br>Рефералка 10% → 3% → 1%</p>
     <div class="tg-wrap" id="tgWidget">
       <script async src="https://telegram.org/js/telegram-widget.js?22" data-telegram-login="Poblatoh_bot" data-size="large" data-radius="12" data-auth-url="" data-request-access="write"></script>
     </div>
@@ -96,27 +95,23 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
       <input type="text" id="manId" placeholder="Telegram ID" inputmode="numeric">
       <button onclick="loginId()">Войти</button>
     </div>
-    <p style="margin-top:12px;font-size:11px;color:#555">ID можно узнать у @userinfobot</p>
   </div>
 </section>
 
 <main class="main" id="main">
   <div class="promo">
     <div class="ico">🎁</div>
-    <div><strong>Бонус на первый депозит</strong><span>До +50% + фриспины</span></div>
+    <div><strong>Бонус на депозит</strong><span>До +50% на первый депозит</span></div>
   </div>
-
   <div class="actions">
     <button class="btn btn-dep" onclick="openModal('deposit')">💳 Пополнить</button>
     <button class="btn btn-wd" onclick="openModal('withdraw')">💸 Вывести</button>
   </div>
-
-  <div class="currencies" id="curs">
+  <div class="currencies">
     <div class="cur">≈ <b id="rub">—</b> ₽</div>
     <div class="cur">≈ <b id="usd">—</b> $</div>
     <div class="cur">≈ <b id="eur">—</b> €</div>
   </div>
-
   <div class="label">Игры</div>
   <div class="games">
     <a href="wheel.html" class="gcard feat"><div class="gicon">🎡</div><div class="gtitle">Колесо Фортуны</div></a>
@@ -142,16 +137,17 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <h3 id="mTitle">Пополнение</h3>
     <p id="mHint">Введите сумму USDT</p>
     <input type="number" id="amount" value="5" step="0.1" min="0.05">
-    <button class="mbtn pri" onclick="submitAct()">Подтвердить</button>
+    <button class="mbtn pri" id="confirmBtn" onclick="submitAct()">Подтвердить</button>
     <button class="mbtn sec" onclick="closeModal()">Отмена</button>
   </div>
 </div>
 
 <div class="modal-bg" id="waitModal">
   <div class="modal">
-    <h3>Ожидание оплаты</h3>
-    <p>Оплатите счёт в XRocket.<br>Проверка идёт автоматически каждые 5 секунд.</p>
-    <div id="autoStatus">Ожидаем оплату...</div>
+    <h3>Оплата XRocket</h3>
+    <p>Если окно не открылось — нажми ссылку ниже.</p>
+    <div id="autoStatus">Ожидаем оплату... автопроверка каждые 5 сек</div>
+    <a class="paylink" id="payLink" href="#" target="_blank" rel="noopener">Открыть оплату</a>
     <button class="mbtn pri" id="checkBtn" onclick="checkPay(true)">✅ Проверить сейчас</button>
     <button class="mbtn sec" onclick="closeWait()">Закрыть</button>
   </div>
@@ -172,217 +168,213 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
 </div>
 
-<div id="loader"><div class="spinner"></div><div style="color:var(--gold);font-weight:700">Обработка...</div></div>
+<div id="loader"><div class="spinner"></div><div style="color:var(--gold);font-weight:700">Создаём счёт...</div></div>
 
 <script>
-const API = 'https://bread-casino-14.onrender.com';
-const BOT = 'Poblatoh_bot';
-let invId = null, actType = '', pollTimer = null, pollCount = 0;
+const API='https://bread-casino-14.onrender.com';
+const BOT='Poblatoh_bot';
+let invId=null, actType='', pollTimer=null, pollCount=0;
 
 function uid(){
   if(window.Telegram?.WebApp?.initDataUnsafe?.user?.id) return String(Telegram.WebApp.initDataUnsafe.user.id);
-  const p = new URLSearchParams(location.search);
+  const p=new URLSearchParams(location.search);
   if(p.has('id')) return p.get('id');
-  return localStorage.getItem('tg_user_id') || '';
+  return localStorage.getItem('tg_user_id')||'';
 }
 function setUid(id){ if(id) localStorage.setItem('tg_user_id', String(id)); }
-function showL(){ document.getElementById('loader').style.display = 'flex'; }
-function hideL(){ document.getElementById('loader').style.display = 'none'; }
+function showL(){ document.getElementById('loader').style.display='flex'; }
+function hideL(){ document.getElementById('loader').style.display='none'; }
 
 async function api(ep, method='GET', body=null){
-  let url = API + ep;
-  const id = uid();
-  if(id) url += (url.includes('?') ? '&' : '?') + 'user_id=' + encodeURIComponent(id);
-  const opts = { method };
-  if(method === 'GET' && body){
-    for(const k in body) url += '&' + k + '=' + encodeURIComponent(body[k]);
-  } else if(body && method !== 'GET'){
-    opts.headers = { 'Content-Type': 'application/json' };
-    opts.body = JSON.stringify({ ...body, user_id: id });
-  }
-  const r = await fetch(url, opts);
-  const t = await r.text();
-  let d; try{ d = JSON.parse(t); } catch(e){ throw new Error('Сервер вернул не JSON: ' + t.slice(0,120)); }
-  if(!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
-  return d;
+  let url=API+ep;
+  const id=uid();
+  if(id) url+=(url.includes('?')?'&':'?')+'user_id='+encodeURIComponent(id);
+  const opts={method};
+  if(method==='GET'&&body){ for(const k in body) url+='&'+k+'='+encodeURIComponent(body[k]); }
+  else if(body&&method!=='GET'){ opts.headers={'Content-Type':'application/json'}; opts.body=JSON.stringify({...body,user_id:id}); }
+  const ctrl=new AbortController();
+  const to=setTimeout(()=>ctrl.abort(), 45000);
+  try{
+    const r=await fetch(url,{...opts,signal:ctrl.signal});
+    const t=await r.text();
+    let d; try{d=JSON.parse(t);}catch(e){ throw new Error('Не JSON от сервера'); }
+    if(!r.ok) throw new Error(d.error||('HTTP '+r.status));
+    return d;
+  } finally { clearTimeout(to); }
 }
 
 async function init(){
-  const tg = window.Telegram?.WebApp;
-  if(tg){ tg.ready(); tg.expand(); try{ tg.setHeaderColor('#06060e'); tg.setBackgroundColor('#06060e'); }catch(e){} }
-  const sc = document.querySelector('#tgWidget script');
+  const tg=window.Telegram?.WebApp;
+  if(tg){ tg.ready(); tg.expand(); try{tg.setHeaderColor('#06060e');tg.setBackgroundColor('#06060e');}catch(e){} }
+  const sc=document.querySelector('#tgWidget script');
   if(sc) sc.setAttribute('data-auth-url', location.href.split('?')[0]);
-
-  let id = uid();
-  const p = new URLSearchParams(location.search);
-  if(p.has('id')){ id = p.get('id'); setUid(id); history.replaceState({}, '', location.pathname); }
-  if(window.Telegram?.WebApp?.initDataUnsafe?.user){ id = String(Telegram.WebApp.initDataUnsafe.user.id); setUid(id); }
-
-  if(id){
-    showMain(id);
-    try{ await api('/api/register', 'POST', {}); }catch(e){}
-    updateBal();
-    loadRates();
-  }
+  let id=uid();
+  const p=new URLSearchParams(location.search);
+  if(p.has('id')){ id=p.get('id'); setUid(id); history.replaceState({},'',location.pathname); }
+  if(window.Telegram?.WebApp?.initDataUnsafe?.user){ id=String(Telegram.WebApp.initDataUnsafe.user.id); setUid(id); }
+  if(id){ showMain(id); try{await api('/api/register','POST',{});}catch(e){} updateBal(); loadRates(); }
 }
 
 function showMain(id){
-  document.getElementById('auth').style.display = 'none';
-  document.getElementById('main').style.display = 'block';
-  document.getElementById('balBox').style.display = 'block';
-  document.getElementById('bottom').style.display = 'flex';
-  document.getElementById('uid').textContent = id;
-  document.getElementById('refLink').textContent = 'https://t.me/' + BOT + '?start=ref_' + id;
+  document.getElementById('auth').style.display='none';
+  document.getElementById('main').style.display='block';
+  document.getElementById('balBox').style.display='block';
+  document.getElementById('bottom').style.display='flex';
+  document.getElementById('uid').textContent=id;
+  document.getElementById('refLink').textContent='https://t.me/'+BOT+'?start=ref_'+id;
 }
-
 function loginId(){
-  const v = document.getElementById('manId').value.trim();
-  if(!v || !/^\d+$/.test(v)) return alert('Введите числовой Telegram ID');
-  setUid(v); showMain(v); updateBal(); loadRates();
-  api('/api/register','POST',{}).catch(()=>{});
+  const v=document.getElementById('manId').value.trim();
+  if(!v||!/^\d+$/.test(v)) return alert('Введите Telegram ID');
+  setUid(v); showMain(v); updateBal(); loadRates(); api('/api/register','POST',{}).catch(()=>{});
 }
-
 async function updateBal(){
   try{
-    const d = await api('/api/balance');
-    const m = parseFloat(d.balance ?? d.real ?? 0);
-    const b = parseFloat(d.bonus ?? 0);
-    document.getElementById('balMain').textContent = m.toFixed(2);
-    document.getElementById('balBonus').textContent = b.toFixed(2);
-    window._usdt = m + b;
-    updateCurr();
-  }catch(e){
-    document.getElementById('balMain').textContent = '—';
-  }
+    const d=await api('/api/balance');
+    const m=parseFloat(d.balance??d.real??0);
+    const b=parseFloat(d.bonus??0);
+    document.getElementById('balMain').textContent=m.toFixed(2);
+    document.getElementById('balBonus').textContent=b.toFixed(2);
+    window._usdt=m+b; updateCurr();
+  }catch(e){ document.getElementById('balMain').textContent='—'; }
 }
-
 async function loadRates(){
   try{
-    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=rub,usd,eur');
-    const d = await r.json();
-    window._rates = { rub: d.tether.rub, usd: d.tether.usd, eur: d.tether.eur };
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=rub,usd,eur');
+    const d=await r.json();
+    window._rates={rub:d.tether.rub,usd:d.tether.usd,eur:d.tether.eur};
     updateCurr();
   }catch(e){}
 }
 function updateCurr(){
-  if(!window._usdt || !window._rates) return;
-  document.getElementById('rub').textContent = (window._usdt * window._rates.rub).toFixed(0);
-  document.getElementById('usd').textContent = (window._usdt * window._rates.usd).toFixed(2);
-  document.getElementById('eur').textContent = (window._usdt * window._rates.eur).toFixed(2);
+  if(!window._usdt||!window._rates) return;
+  document.getElementById('rub').textContent=(window._usdt*window._rates.rub).toFixed(0);
+  document.getElementById('usd').textContent=(window._usdt*window._rates.usd).toFixed(2);
+  document.getElementById('eur').textContent=(window._usdt*window._rates.eur).toFixed(2);
 }
 
 function openModal(t){
   if(!uid()) return alert('Сначала войдите');
-  actType = t;
-  document.getElementById('mTitle').textContent = t === 'deposit' ? 'Пополнение' : 'Вывод';
-  document.getElementById('mHint').textContent = t === 'deposit' ? 'Минимум 0.05 USDT' : 'Минимум 3 USDT';
-  document.getElementById('amount').value = t === 'deposit' ? 5 : 3;
-  document.getElementById('actModal').style.display = 'flex';
+  actType=t;
+  document.getElementById('mTitle').textContent=t==='deposit'?'Пополнение':'Вывод';
+  document.getElementById('mHint').textContent=t==='deposit'?'Минимум 0.05 USDT':'Минимум 3 USDT';
+  document.getElementById('amount').value=t==='deposit'?5:3;
+  document.getElementById('actModal').style.display='flex';
 }
-function closeModal(){ document.getElementById('actModal').style.display = 'none'; }
-
-function closeWait(){
-  stopPoll();
-  document.getElementById('waitModal').style.display = 'none';
-}
-
-function stopPoll(){
-  if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
-  pollCount = 0;
-}
-
+function closeModal(){ document.getElementById('actModal').style.display='none'; }
+function closeWait(){ stopPoll(); document.getElementById('waitModal').style.display='none'; }
+function stopPoll(){ if(pollTimer){clearInterval(pollTimer);pollTimer=null;} pollCount=0; }
 function startPoll(){
   stopPoll();
-  document.getElementById('autoStatus').textContent = 'Автопроверка запущена...';
-  pollTimer = setInterval(() => { checkPay(false); }, 5000);
-  // первая проверка через 8 сек
-  setTimeout(() => checkPay(false), 8000);
+  pollTimer=setInterval(()=>checkPay(false),5000);
+  setTimeout(()=>checkPay(false),7000);
+}
+
+function openPayUrl(url){
+  // 1) Telegram
+  try{
+    if(window.Telegram?.WebApp?.openLink){
+      Telegram.WebApp.openLink(url);
+      return;
+    }
+  }catch(e){}
+  // 2) location (самый надёжный в мобильных)
+  try{
+    const a=document.createElement('a');
+    a.href=url; a.target='_blank'; a.rel='noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    return;
+  }catch(e){}
+  // 3) fallback
+  window.location.href=url;
 }
 
 async function submitAct(){
-  const amount = parseFloat(document.getElementById('amount').value);
-  if(!amount || amount <= 0) return alert('Введите сумму');
+  const amount=parseFloat(document.getElementById('amount').value);
+  if(!amount||amount<=0) return alert('Введите сумму');
+  const btn=document.getElementById('confirmBtn');
+  btn.disabled=true;
   closeModal();
 
-  if(actType === 'deposit'){
+  if(actType==='deposit'){
     showL();
     try{
-      const res = await api('/api/topup', 'GET', { amount });
+      // Пробуем до 2 раз, если сервер «спит»
+      let res=null, lastErr=null;
+      for(let i=0;i<2;i++){
+        try{
+          res=await api('/api/topup','GET',{amount});
+          if(res && res.pay_url) break;
+          lastErr=res && res.error ? res.error : 'no pay_url';
+        }catch(e){ lastErr=e.message; }
+        if(i===0) await new Promise(r=>setTimeout(r,1500));
+      }
       hideL();
-      if(!res.pay_url){
-        alert(res.error || 'Не удалось создать счёт');
+      if(!res || !res.pay_url){
+        alert('Не удалось создать счёт:\n'+(lastErr||'unknown'));
+        btn.disabled=false;
         return;
       }
-      invId = res.invoice_id;
-      // Открываем оплату
-      if(window.Telegram?.WebApp?.openLink){
-        Telegram.WebApp.openLink(res.pay_url);
-      } else {
-        window.open(res.pay_url, '_blank');
-      }
-      document.getElementById('waitModal').style.display = 'flex';
-      document.getElementById('autoStatus').textContent = 'Счёт создан. Ожидаем оплату...';
+      invId=res.invoice_id;
+      // ссылка всегда на экране
+      const link=document.getElementById('payLink');
+      link.href=res.pay_url;
+      link.style.display='block';
+      link.textContent='Нажми сюда, если оплата не открылась';
+      openPayUrl(res.pay_url);
+      document.getElementById('waitModal').style.display='flex';
+      document.getElementById('autoStatus').textContent='Счёт создан. Автопроверка...';
       startPoll();
     }catch(e){
       hideL();
-      alert('Ошибка: ' + e.message);
+      alert('Ошибка: '+e.message);
     }
+    btn.disabled=false;
   } else {
     showL();
     try{
-      await api('/api/withdraw', 'POST', { amount });
+      await api('/api/withdraw','POST',{amount});
       hideL();
       alert('✅ Заявка на вывод принята');
       updateBal();
-    }catch(e){
-      hideL();
-      alert('Ошибка: ' + e.message);
-    }
+    }catch(e){ hideL(); alert('Ошибка: '+e.message); }
+    btn.disabled=false;
   }
 }
 
 async function checkPay(manual){
   if(!invId) return;
-  const statusEl = document.getElementById('autoStatus');
-  const btn = document.getElementById('checkBtn');
-  if(manual){
-    btn.disabled = true;
-    btn.textContent = 'Проверяем...';
-  }
+  const statusEl=document.getElementById('autoStatus');
+  const btn=document.getElementById('checkBtn');
+  if(manual){ btn.disabled=true; btn.textContent='Проверяем...'; }
   pollCount++;
   try{
-    const res = await api('/api/check_payment/' + invId);
+    const res=await api('/api/check_payment/'+invId);
     if(res.paid){
       stopPoll();
-      statusEl.textContent = '✅ Оплата найдена! Баланс зачислен.';
+      statusEl.textContent='✅ Оплата найдена!';
       alert('🎉 Оплата получена! Баланс обновлён.');
       closeWait();
       updateBal();
     } else {
-      statusEl.textContent = 'Пока не оплачено... проверка #' + pollCount;
+      statusEl.textContent='Пока не оплачено · проверка #'+pollCount;
     }
   }catch(e){
-    statusEl.textContent = 'Ошибка проверки: ' + e.message;
+    statusEl.textContent='Ошибка: '+e.message;
   } finally {
-    if(manual){
-      btn.disabled = false;
-      btn.textContent = '✅ Проверить сейчас';
-    }
+    if(manual){ btn.disabled=false; btn.textContent='✅ Проверить сейчас'; }
   }
 }
 
-function openProfile(){
-  if(!uid()) return alert('Войдите');
-  document.getElementById('profModal').style.display = 'flex';
-}
-function closeProfile(){ document.getElementById('profModal').style.display = 'none'; }
+function openProfile(){ if(!uid())return alert('Войдите'); document.getElementById('profModal').style.display='flex'; }
+function closeProfile(){ document.getElementById('profModal').style.display='none'; }
 function copyRef(){
-  const t = document.getElementById('refLink').textContent;
-  navigator.clipboard.writeText(t).then(()=>alert('Скопировано!')).catch(()=>prompt('Скопируйте:', t));
+  const t=document.getElementById('refLink').textContent;
+  navigator.clipboard.writeText(t).then(()=>alert('Скопировано!')).catch(()=>prompt('Скопируйте:',t));
 }
 
 window.addEventListener('load', init);
-window.addEventListener('focus', () => { if(uid()) updateBal(); });
+window.addEventListener('focus', ()=>{ if(uid()) updateBal(); });
 </script>
 </body>
 </html>
