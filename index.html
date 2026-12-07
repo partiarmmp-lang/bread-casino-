@@ -2,87 +2,450 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>🍞 BREAD CASINO</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>BREAD CASINO — Premium Crypto Casino</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap');
-
         :root {
-            --gold: #ffd700;
-            --gold-dark: #e6b800;
-            --bg: #0a0a12;
-            --card: rgba(255,255,255,0.04);
-            --border: rgba(255,215,0,0.18);
+            --bg: #07070f;
+            --card: rgba(18, 18, 32, 0.75);
+            --gold: #f5c518;
+            --gold-glow: rgba(245, 197, 24, 0.45);
+            --green: #00e676;
+            --red: #ff3d57;
+            --text: #ffffff;
+            --muted: #8b8b9e;
+            --border: rgba(255, 255, 255, 0.08);
+            --radius: 20px;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
         body {
-            font-family: 'Montserrat', sans-serif;
-            background: radial-gradient(ellipse at top, #1a1a2e 0%, #0a0a12 70%);
-            color: #fff;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
             min-height: 100vh;
-            padding-bottom: 85px;
-            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            padding-bottom: 100px;
         }
 
-        /* Header */
+        /* Background effects */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(245, 197, 24, 0.12), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 0%, rgba(120, 0, 255, 0.08), transparent),
+                radial-gradient(ellipse 50% 30% at 0% 100%, rgba(0, 230, 118, 0.05), transparent);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== HEADER ===== */
         .header {
             position: sticky;
             top: 0;
             z-index: 100;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            padding: 14px 18px;
-            background: rgba(10,10,18,0.85);
-            backdrop-filter: blur(16px);
+            justify-content: space-between;
+            padding: 14px 16px;
+            background: rgba(7, 7, 15, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border-bottom: 1px solid var(--border);
         }
 
         .logo {
-            font-size: 22px;
-            font-weight: 900;
-            color: var(--gold);
-            text-shadow: 0 0 20px rgba(255,215,0,0.4);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            font-size: 20px;
             letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 0%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .balance-box {
-            background: rgba(255,215,0,0.08);
-            border: 1px solid var(--border);
-            border-radius: 16px;
+        .logo span { font-size: 22px; -webkit-text-fill-color: initial; }
+
+        .balance-pill {
+            display: none;
+            background: linear-gradient(135deg, rgba(245,197,24,0.15), rgba(245,197,24,0.05));
+            border: 1px solid rgba(245,197,24,0.3);
+            border-radius: 50px;
             padding: 8px 14px;
             text-align: right;
-            min-width: 120px;
+            min-width: 130px;
         }
 
-        .balance-total {
-            font-size: 17px;
+        .balance-pill .main {
             font-weight: 800;
+            font-size: 16px;
             color: #fff;
         }
 
-        .balance-details {
+        .balance-pill .sub {
             font-size: 11px;
-            color: #aaa;
-            margin-top: 2px;
+            color: var(--gold);
+            margin-top: 1px;
         }
 
-        .balance-bonus { color: var(--gold); }
+        /* ===== AUTH SECTION ===== */
+        .auth-section {
+            max-width: 420px;
+            margin: 24px auto 0;
+            padding: 0 16px;
+        }
 
-        /* Action buttons */
-        .actions {
+        .auth-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px 20px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+        }
+
+        .auth-card h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .auth-card p {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 18px;
+            line-height: 1.4;
+        }
+
+        .auth-divider {
             display: flex;
+            align-items: center;
             gap: 12px;
-            padding: 18px 18px 10px;
+            margin: 18px 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .manual-login {
+            display: flex;
+            gap: 8px;
+        }
+
+        .manual-login input {
+            flex: 1;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: #fff;
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .manual-login input:focus {
+            border-color: var(--gold);
+        }
+
+        .manual-login button {
+            background: var(--gold);
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            padding: 0 18px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* ===== MAIN CONTENT (after login) ===== */
+        .main-content {
+            display: none;
             max-width: 480px;
             margin: 0 auto;
+            padding: 16px 16px 0;
+            position: relative;
+            z-index: 1;
         }
 
-        .btn {
-            flex: 1;
+        /* Action buttons */
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 15px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 15px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .action-btn:active { transform: scale(0.97); }
+
+        .action-btn.deposit {
+            background: linear-gradient(135deg, #00c853, #00a040);
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(0, 200, 83, 0.35);
+        }
+
+        .action-btn.withdraw {
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+            border: 1px solid var(--border);
+        }
+
+        /* Section title */
+        .section-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        /* Games grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .game-card {
+            position: relative;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px 12px 16px;
+            text-align: center;
+            text-decoration: none;
+            color: #fff;
+            overflow: hidden;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(8px);
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.03), transparent);
+            pointer-events: none;
+        }
+
+        .game-card:active {
+            transform: scale(0.96);
+        }
+
+        .game-card:hover {
+            border-color: rgba(245,197,24,0.4);
+            box-shadow: 0 8px 25px rgba(245,197,24,0.12);
+            transform: translateY(-2px);
+        }
+
+        .game-card.featured {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 18px 20px;
+            background: linear-gradient(135deg, rgba(245,197,24,0.12), rgba(255,140,0,0.06));
+            border-color: rgba(245,197,24,0.35);
+        }
+
+        .game-icon {
+            font-size: 40px;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+            line-height: 1;
+        }
+
+        .featured .game-icon {
+            font-size: 46px;
+            margin: 0;
+        }
+
+        .game-title {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .featured .game-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--gold);
+        }
+
+        .game-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--gold);
+            color: #000;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 3px 7px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Promo banner */
+        .promo-banner {
+            background: linear-gradient(90deg, rgba(245,197,24,0.15), rgba(255,100,0,0.1));
+            border: 1px solid rgba(245,197,24,0.25);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .promo-banner .icon { font-size: 28px; }
+        .promo-banner .text { flex: 1; }
+        .promo-banner .text strong {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        .promo-banner .text span {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* Bottom navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 90;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 max(12px, env(safe-area-inset-bottom));
+            background: rgba(7, 7, 15, 0.92);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.2s;
+            min-width: 60px;
+        }
+
+        .nav-item.active { color: var(--gold); }
+        .nav-item .ico { font-size: 22px; line-height: 1; }
+
+        /* ===== MODALS ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(6px);
+        }
+
+        .modal {
+            background: #12121e;
+            border: 1px solid rgba(245,197,24,0.25);
+            border-radius: 24px;
+            padding: 28px 22px;
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+            animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.88) translateY(30px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal h3 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--gold);
+            margin-bottom: 6px;
+        }
+
+        .modal p {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 18px;
+            line-height: 1.45;
+        }
+
+        .modal input[type="number"],
+        .modal input[type="text"] {
+            width: 100%;
+            background: rgba(0,0,0,0.45);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            font-family: inherit;
+            margin-bottom: 14px;
+            outline: none;
+        }
+
+        .modal input:focus { border-color: var(--gold); }
+
+        .modal-btn {
+            width: 100%;
             padding: 14px;
             border: none;
             border-radius: 14px;
@@ -90,224 +453,62 @@
             font-size: 15px;
             cursor: pointer;
             font-family: inherit;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        .btn:active { transform: scale(0.97); }
-
-        .btn-deposit {
-            background: linear-gradient(135deg, #00c853, #00a844);
-            color: #fff;
-            box-shadow: 0 4px 15px rgba(0,200,83,0.3);
-        }
-
-        .btn-withdraw {
-            background: rgba(255,255,255,0.06);
-            color: #fff;
-            border: 1px solid rgba(255,255,255,0.12);
-        }
-
-        /* Games */
-        .section-title {
-            padding: 10px 20px 8px;
-            font-size: 13px;
-            color: #888;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            max-width: 480px;
-            margin: 0 auto;
-        }
-
-        .games-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            padding: 0 16px 20px;
-            max-width: 480px;
-            margin: 0 auto;
-        }
-
-        .game-card {
-            background: var(--card);
-            border: 1px solid rgba(255,255,255,0.07);
-            border-radius: 18px;
-            padding: 22px 12px;
-            text-align: center;
-            text-decoration: none;
-            color: #fff;
-            transition: all 0.25s;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .game-card:active { transform: scale(0.96); }
-        .game-card:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(255,215,0,0.15); }
-
-        .game-card.featured {
-            grid-column: span 2;
-            flex-direction: row;
-            justify-content: center;
-            gap: 16px;
-            padding: 18px;
-            background: linear-gradient(135deg, rgba(255,215,0,0.08), rgba(255,140,0,0.05));
-            border-color: rgba(255,215,0,0.35);
-        }
-
-        .game-icon { font-size: 42px; margin-bottom: 8px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4)); }
-        .featured .game-icon { font-size: 48px; margin: 0; }
-        .game-title { font-size: 14px; font-weight: 700; }
-        .featured .game-title { font-size: 18px; color: var(--gold); }
-
-        /* Bottom nav */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background: rgba(10,10,18,0.95);
-            backdrop-filter: blur(16px);
-            display: flex;
-            justify-content: space-around;
-            padding: 12px 0 max(12px, env(safe-area-inset-bottom));
-            border-top: 1px solid rgba(255,255,255,0.06);
-            z-index: 100;
-        }
-
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            color: #666;
-            font-size: 11px;
-            cursor: pointer;
-            transition: color 0.2s;
-            gap: 3px;
-        }
-
-        .nav-item.active { color: var(--gold); }
-        .nav-item span { font-size: 20px; }
-
-        /* Modals */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.85);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .modal {
-            background: #161622;
-            border: 1px solid var(--border);
-            border-radius: 22px;
-            padding: 24px;
-            width: 100%;
-            max-width: 360px;
-            text-align: center;
-            animation: modalIn 0.3s ease;
-        }
-
-        @keyframes modalIn {
-            from { opacity: 0; transform: scale(0.9) translateY(20px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-
-        .modal h3 {
-            color: var(--gold);
             margin-bottom: 8px;
-            font-size: 18px;
+            transition: transform 0.15s;
         }
 
-        .modal p {
-            font-size: 13px;
-            color: #aaa;
-            margin-bottom: 16px;
-            line-height: 1.4;
-        }
-
-        .modal input {
-            width: 100%;
-            padding: 14px;
-            border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.1);
-            background: #0a0a12;
-            color: #fff;
-            font-size: 18px;
-            text-align: center;
-            font-family: inherit;
-            margin-bottom: 14px;
-        }
-
-        .modal input:focus { outline: none; border-color: var(--gold); }
-
-        .modal-btn {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 12px;
-            font-weight: 700;
-            font-size: 15px;
-            cursor: pointer;
-            font-family: inherit;
-            margin-bottom: 8px;
-        }
+        .modal-btn:active { transform: scale(0.98); }
 
         .modal-btn.primary {
-            background: linear-gradient(135deg, var(--gold), #ffaa00);
+            background: linear-gradient(135deg, var(--gold), #e6a800);
             color: #000;
+            box-shadow: 0 4px 15px rgba(245,197,24,0.3);
         }
 
         .modal-btn.secondary {
             background: rgba(255,255,255,0.06);
             color: #fff;
+            border: 1px solid var(--border);
         }
 
-        .ref-box {
-            background: #0a0a12;
-            border: 1px dashed var(--gold);
-            border-radius: 12px;
-            padding: 12px;
-            font-size: 12px;
-            color: #00e676;
-            word-break: break-all;
-            margin: 12px 0;
-        }
-
+        /* Profile specific */
         .ref-levels {
-            display: flex;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
             gap: 8px;
-            margin: 14px 0;
+            margin: 16px 0;
         }
 
         .ref-level {
-            flex: 1;
-            background: rgba(255,215,0,0.06);
-            border: 1px solid rgba(255,215,0,0.15);
-            border-radius: 12px;
-            padding: 10px 6px;
+            background: rgba(245,197,24,0.07);
+            border: 1px solid rgba(245,197,24,0.18);
+            border-radius: 14px;
+            padding: 12px 6px;
         }
 
         .ref-level .pct {
-            font-size: 18px;
+            font-size: 20px;
             font-weight: 900;
             color: var(--gold);
+            font-family: 'Orbitron', sans-serif;
         }
 
         .ref-level .lbl {
             font-size: 10px;
-            color: #888;
-            margin-top: 2px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .ref-link-box {
+            background: rgba(0,0,0,0.4);
+            border: 1px dashed rgba(245,197,24,0.4);
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 12px;
+            color: var(--green);
+            word-break: break-all;
+            margin: 12px 0 16px;
+            line-height: 1.4;
         }
 
         /* Loader */
@@ -315,136 +516,190 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.85);
-            z-index: 2000;
-            justify-content: center;
+            background: rgba(0,0,0,0.88);
+            z-index: 300;
             align-items: center;
+            justify-content: center;
             flex-direction: column;
             gap: 16px;
         }
 
         .spinner {
-            width: 48px;
-            height: 48px;
-            border: 3px solid rgba(255,215,0,0.2);
+            width: 46px;
+            height: 46px;
+            border: 3px solid rgba(245,197,24,0.2);
             border-top-color: var(--gold);
             border-radius: 50%;
-            animation: spin 0.8s linear infinite;
+            animation: spin 0.75s linear infinite;
         }
 
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        .auth-hint {
-            text-align: center;
-            padding: 30px 20px;
-            color: #888;
-            font-size: 14px;
-            max-width: 320px;
-            margin: 40px auto;
-            line-height: 1.5;
+        .tg-widget-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 4px;
         }
     </style>
 </head>
 <body>
 
-    <!-- Header -->
-    <div class="header">
-        <div class="logo">🍞 BREAD</div>
-        <div class="balance-box" id="balanceBox" style="display:none;">
-            <div class="balance-total"><span id="balanceDisplay">0.00</span> USDT</div>
-            <div class="balance-details">Бонус: <span class="balance-bonus" id="bonusDisplay">0.00</span></div>
+    <!-- HEADER -->
+    <header class="header">
+        <div class="logo"><span>🍞</span> BREAD</div>
+        <div class="balance-pill" id="balancePill">
+            <div class="main"><span id="balanceDisplay">0.00</span> USDT</div>
+            <div class="sub">Бонус: <span id="bonusDisplay">0.00</span></div>
         </div>
-        <div id="authContainer"></div>
-    </div>
+    </header>
 
-    <!-- Actions -->
-    <div class="actions" id="actionsBar" style="display:none;">
-        <button class="btn btn-deposit" onclick="openModal('deposit')">💳 Пополнить</button>
-        <button class="btn btn-withdraw" onclick="openModal('withdraw')">💸 Вывести</button>
-    </div>
+    <!-- AUTH (показывается если не залогинен) -->
+    <section class="auth-section" id="authSection">
+        <div class="auth-card">
+            <h2>Добро пожаловать</h2>
+            <p>Войдите, чтобы играть и получать бонусы.<br>Реферальная система 10% → 3% → 1%</p>
 
-    <div class="section-title">Игры</div>
+            <!-- Официальная кнопка Telegram Login -->
+            <div class="tg-widget-wrap" id="tgWidget">
+                <script async src="https://telegram.org/js/telegram-widget.js?22"
+                    data-telegram-login="Poblatoh_bot"
+                    data-size="large"
+                    data-radius="12"
+                    data-auth-url=""
+                    data-request-access="write"></script>
+            </div>
 
-    <!-- Games -->
-    <div class="games-grid">
-        <a href="wheel.html" class="game-card featured">
-            <div class="game-icon">🎡</div>
-            <div class="game-title">Колесо Фортуны</div>
-        </a>
+            <div class="auth-divider">или</div>
 
-        <a href="slots.html" class="game-card">
-            <div class="game-icon">🎰</div>
-            <div class="game-title">Слоты</div>
-        </a>
+            <div class="manual-login">
+                <input type="text" id="manualIdInput" placeholder="Ваш Telegram ID" inputmode="numeric">
+                <button onclick="loginById()">Войти</button>
+            </div>
+            <p style="margin-top:14px; font-size:11px; color:#666;">
+                ID можно узнать у бота @userinfobot
+            </p>
+        </div>
+    </section>
 
-        <a href="crash.html" class="game-card">
-            <div class="game-icon">🚀</div>
-            <div class="game-title">Crash</div>
-        </a>
+    <!-- MAIN CONTENT (после входа) -->
+    <main class="main-content" id="mainContent">
 
-        <a href="plinko.html" class="game-card">
-            <div class="game-icon">🔵</div>
-            <div class="game-title">Plinko</div>
-        </a>
+        <!-- Promo -->
+        <div class="promo-banner">
+            <div class="icon">🎁</div>
+            <div class="text">
+                <strong>Бонус на первый депозит</strong>
+                <span>До +50% + фриспины</span>
+            </div>
+        </div>
 
-        <a href="mines.html" class="game-card">
-            <div class="game-icon">💣</div>
-            <div class="game-title">Мины</div>
-        </a>
+        <!-- Deposit / Withdraw -->
+        <div class="action-row">
+            <button class="action-btn deposit" onclick="openModal('deposit')">
+                💳 Пополнить
+            </button>
+            <button class="action-btn withdraw" onclick="openModal('withdraw')">
+                💸 Вывести
+            </button>
+        </div>
 
-        <a href="lottery.html" class="game-card">
-            <div class="game-icon">🎟️</div>
-            <div class="game-title">Лотерея</div>
-        </a>
+        <div class="section-label">Популярные игры</div>
 
-        <a href="clicker.html" class="game-card">
-            <div class="game-icon">🪙</div>
-            <div class="game-title">Кликер</div>
-        </a>
-    </div>
+        <div class="games-grid">
+            <!-- Featured -->
+            <a href="wheel.html" class="game-card featured">
+                <div class="game-icon">🎡</div>
+                <div class="game-title">Колесо Фортуны</div>
+            </a>
 
-    <!-- Bottom nav -->
-    <div class="bottom-nav">
+            <a href="slots.html" class="game-card">
+                <div class="game-badge">HOT</div>
+                <div class="game-icon">🎰</div>
+                <div class="game-title">Deluxe Slots</div>
+            </a>
+
+            <a href="crash.html" class="game-card">
+                <div class="game-icon">🚀</div>
+                <div class="game-title">Crash</div>
+            </a>
+
+            <a href="plinko.html" class="game-card">
+                <div class="game-icon">🔵</div>
+                <div class="game-title">Plinko</div>
+            </a>
+
+            <a href="mines.html" class="game-card">
+                <div class="game-icon">💣</div>
+                <div class="game-title">Мины</div>
+            </a>
+
+            <a href="lottery.html" class="game-card">
+                <div class="game-icon">🎟️</div>
+                <div class="game-title">Лотерея</div>
+            </a>
+
+            <a href="clicker.html" class="game-card">
+                <div class="game-icon">🪙</div>
+                <div class="game-title">Кликер</div>
+            </a>
+
+            <!-- Новые игры (пока заглушки, можно будет допилить) -->
+            <a href="#" class="game-card" onclick="alert('Скоро! Dice уже в разработке'); return false;">
+                <div class="game-badge">NEW</div>
+                <div class="game-icon">🎲</div>
+                <div class="game-title">Dice</div>
+            </a>
+
+            <a href="#" class="game-card" onclick="alert('Скоро! Coin Flip уже в разработке'); return false;">
+                <div class="game-badge">NEW</div>
+                <div class="game-icon">🪙</div>
+                <div class="game-title">Coin Flip</div>
+            </a>
+        </div>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav" id="bottomNav" style="display:none;">
         <div class="nav-item active">
-            <span>🏠</span>
+            <div class="ico">🏠</div>
             <div>Игры</div>
         </div>
         <div class="nav-item" onclick="openProfile()">
-            <span>👤</span>
+            <div class="ico">👤</div>
             <div>Профиль</div>
         </div>
         <div class="nav-item" onclick="window.location.reload()">
-            <span>🔄</span>
+            <div class="ico">🔄</div>
             <div>Обновить</div>
         </div>
-    </div>
+    </nav>
 
-    <!-- Deposit / Withdraw Modal -->
+    <!-- DEPOSIT / WITHDRAW MODAL -->
     <div class="modal-overlay" id="actionModal">
         <div class="modal">
             <h3 id="modalTitle">Пополнение</h3>
             <p id="modalHint">Введите сумму в USDT</p>
-            <input type="number" id="amountInput" value="1" step="0.1" min="0.05">
+            <input type="number" id="amountInput" value="5" step="0.1" min="0.05">
             <button class="modal-btn primary" onclick="submitAction()">Подтвердить</button>
             <button class="modal-btn secondary" onclick="closeModal()">Отмена</button>
         </div>
     </div>
 
-    <!-- Waiting payment -->
+    <!-- WAITING PAYMENT -->
     <div class="modal-overlay" id="waitingModal">
         <div class="modal">
             <h3>Ожидание оплаты</h3>
-            <p>Оплатите счёт. После оплаты нажмите кнопку ниже — баланс обновится автоматически.</p>
+            <p>Оплатите счёт в открывшемся окне.<br>После оплаты нажмите кнопку ниже — баланс обновится.</p>
             <button class="modal-btn primary" id="checkPayBtn" onclick="checkPaymentStatus()">✅ Я оплатил</button>
             <button class="modal-btn secondary" onclick="closeWaiting()">Закрыть</button>
         </div>
     </div>
 
-    <!-- Profile -->
+    <!-- PROFILE -->
     <div class="modal-overlay" id="profileModal">
         <div class="modal">
             <h3>👤 Профиль</h3>
-            <p>ID: <b id="userIdDisplay" style="color:#aaa;">—</b></p>
+            <p>Ваш ID: <strong id="userIdDisplay" style="color:#aaa;">—</strong></p>
 
             <div class="ref-levels">
                 <div class="ref-level">
@@ -461,92 +716,97 @@
                 </div>
             </div>
 
-            <p style="font-size:12px; color:#888; margin-bottom:4px;">Ваша реферальная ссылка:</p>
-            <div class="ref-box" id="refLink">Загрузка...</div>
+            <p style="font-size:12px; margin-bottom:4px;">Реферальная ссылка:</p>
+            <div class="ref-link-box" id="refLink">—</div>
 
             <button class="modal-btn primary" onclick="copyRef()">Скопировать ссылку</button>
             <button class="modal-btn secondary" onclick="closeProfile()">Закрыть</button>
         </div>
     </div>
 
-    <!-- Loader -->
+    <!-- LOADER -->
     <div id="loader">
         <div class="spinner"></div>
-        <div style="color:var(--gold); font-weight:700;">Обработка...</div>
+        <div style="color:var(--gold); font-weight:700; font-size:15px;">Обработка...</div>
     </div>
 
     <script>
-        // ========== CONFIG ==========
-        const API_URL = 'https://bread-casino-14.onrender.com';   // ← твой актуальный URL
+        // ================== CONFIG ==================
+        const API_URL = 'https://bread-casino-14.onrender.com';
         const BOT_USERNAME = 'Poblatoh_bot';
 
-        // ========== STATE ==========
+        // ================== STATE ==================
         let currentInvoiceId = null;
         let actionType = '';
 
-        // ========== HELPERS ==========
+        // ================== HELPERS ==================
         function getUserId() {
-            // 1. Telegram WebApp
             if (window.Telegram?.WebApp?.initDataUnsafe?.user?.id) {
                 return String(window.Telegram.WebApp.initDataUnsafe.user.id);
             }
-            // 2. URL параметр
             const params = new URLSearchParams(window.location.search);
             if (params.has('id')) return params.get('id');
-            // 3. localStorage
             return localStorage.getItem('tg_user_id') || '';
         }
 
         function setUserId(id) {
-            if (!id) return;
-            localStorage.setItem('tg_user_id', String(id));
+            if (id) localStorage.setItem('tg_user_id', String(id));
         }
 
-        function showLoader() { document.getElementById('loader').style.display = 'flex'; }
-        function hideLoader() { document.getElementById('loader').style.display = 'none'; }
+        function showLoader() {
+            document.getElementById('loader').style.display = 'flex';
+        }
+        function hideLoader() {
+            document.getElementById('loader').style.display = 'none';
+        }
 
         async function apiRequest(endpoint, method = 'GET', body = null) {
             let url = API_URL + endpoint;
-            const userId = getUserId();
-            if (userId) url += (url.includes('?') ? '&' : '?') + 'user_id=' + userId;
+            const uid = getUserId();
+            if (uid) url += (url.includes('?') ? '&' : '?') + 'user_id=' + uid;
 
-            const options = { method };
+            const opts = { method };
             if (method === 'GET' && body) {
-                for (const key in body) {
-                    url += '&' + key + '=' + encodeURIComponent(body[key]);
-                }
+                for (const k in body) url += '&' + k + '=' + encodeURIComponent(body[k]);
             } else if (body && method !== 'GET') {
-                options.headers = { 'Content-Type': 'application/json' };
-                options.body = JSON.stringify({ ...body, user_id: userId });
+                opts.headers = { 'Content-Type': 'application/json' };
+                opts.body = JSON.stringify({ ...body, user_id: uid });
             }
 
-            const response = await fetch(url, options);
-            const text = await response.text();
+            const res = await fetch(url, opts);
+            const text = await res.text();
             let data;
-            try { data = JSON.parse(text); } catch (e) { throw new Error('Сервер вернул не JSON'); }
-            if (!response.ok) throw new Error(data.error || 'Ошибка сервера');
+            try { data = JSON.parse(text); } catch { throw new Error('Сервер вернул не JSON'); }
+            if (!res.ok) throw new Error(data.error || 'Ошибка сервера');
             return data;
         }
 
-        // ========== INIT ==========
+        // ================== INIT ==================
         async function initApp() {
             const tg = window.Telegram?.WebApp;
             if (tg) {
                 tg.ready();
                 tg.expand();
-                tg.setHeaderColor('#0a0a12');
-                tg.setBackgroundColor('#0a0a12');
+                try {
+                    tg.setHeaderColor('#07070f');
+                    tg.setBackgroundColor('#07070f');
+                } catch(e) {}
+            }
+
+            // Устанавливаем правильный auth-url для Telegram Widget
+            const widgetScript = document.querySelector('#tgWidget script');
+            if (widgetScript) {
+                widgetScript.setAttribute('data-auth-url', window.location.href.split('?')[0]);
             }
 
             let userId = getUserId();
 
-            // Если пришли из Telegram Login Widget или с ?id=
+            // Обработка возврата из Telegram Login
             const params = new URLSearchParams(window.location.search);
             if (params.has('id')) {
                 userId = params.get('id');
                 setUserId(userId);
-                // Чистим URL
-                window.history.replaceState({}, document.title, window.location.pathname);
+                history.replaceState({}, '', location.pathname);
             }
 
             if (window.Telegram?.WebApp?.initDataUnsafe?.user) {
@@ -555,28 +815,36 @@
             }
 
             if (userId) {
-                document.getElementById('balanceBox').style.display = 'block';
-                document.getElementById('actionsBar').style.display = 'flex';
-                document.getElementById('authContainer').style.display = 'none';
-
-                // Регистрация / привязка реферала
-                const refId = params.get('ref_id') || params.get('start')?.replace('ref_', '');
+                showLoggedIn(userId);
+                // Регистрация + реферал
+                const ref = params.get('ref_id') || (params.get('start') || '').replace('ref_', '');
                 try {
-                    await apiRequest('/api/register', 'POST', { ref_id: refId || null });
-                } catch (e) { console.log('Reg:', e.message); }
-
+                    await apiRequest('/api/register', 'POST', { ref_id: ref || null });
+                } catch (e) {}
                 updateBalanceUI();
-            } else {
-                // Показываем кнопку Telegram Login
-                document.getElementById('authContainer').innerHTML = `
-                    <script async src="https://telegram.org/js/telegram-widget.js?22"
-                        data-telegram-login="${BOT_USERNAME}"
-                        data-size="medium"
-                        data-radius="12"
-                        data-auth-url="${window.location.origin + window.location.pathname}"
-                        data-request-access="write"><\/script>
-                `;
             }
+        }
+
+        function showLoggedIn(userId) {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+            document.getElementById('balancePill').style.display = 'block';
+            document.getElementById('bottomNav').style.display = 'flex';
+            document.getElementById('userIdDisplay').textContent = userId;
+            document.getElementById('refLink').textContent = `https://t.me/${BOT_USERNAME}?start=ref_${userId}`;
+        }
+
+        function loginById() {
+            const id = document.getElementById('manualIdInput').value.trim();
+            if (!id || !/^\d+$/.test(id)) {
+                alert('Введите корректный числовой Telegram ID');
+                return;
+            }
+            setUserId(id);
+            showLoggedIn(id);
+            updateBalanceUI();
+            // Регистрация
+            apiRequest('/api/register', 'POST', {}).catch(() => {});
         }
 
         async function updateBalanceUI() {
@@ -591,15 +859,15 @@
             }
         }
 
-        // ========== MODALS ==========
+        // ================== MODALS ==================
         function openModal(type) {
-            if (!getUserId()) return alert('Сначала войдите через Telegram');
+            if (!getUserId()) return alert('Сначала войдите');
             actionType = type;
-            document.getElementById('modalTitle').textContent = type === 'deposit' ? 'Пополнение' : 'Вывод';
+            document.getElementById('modalTitle').textContent = type === 'deposit' ? 'Пополнение' : 'Вывод средств';
             document.getElementById('modalHint').textContent = type === 'deposit'
-                ? 'Минимум 0.05 USDT. После оплаты баланс обновится автоматически.'
-                : 'Минимум 3 USDT. Вывод на основной баланс.';
-            document.getElementById('amountInput').value = type === 'deposit' ? '1' : '3';
+                ? 'Минимум 0.05 USDT. После оплаты баланс обновится.'
+                : 'Минимум 3 USDT. Вывод доступен с основного баланса.';
+            document.getElementById('amountInput').value = type === 'deposit' ? '5' : '3';
             document.getElementById('actionModal').style.display = 'flex';
         }
 
@@ -617,43 +885,41 @@
             closeModal();
 
             if (actionType === 'deposit') {
-                const isTelegram = !!(window.Telegram?.WebApp?.initData);
-                let newWindow = null;
-                if (!isTelegram) {
-                    newWindow = window.open('about:blank', '_blank');
-                    if (newWindow) newWindow.document.write('<h3 style="font-family:sans-serif;padding:40px;text-align:center;">Создаём счёт...</h3>');
+                const isTg = !!(window.Telegram?.WebApp?.initData);
+                let newWin = null;
+                if (!isTg) {
+                    newWin = window.open('about:blank', '_blank');
+                    if (newWin) newWin.document.write('<h3 style="font-family:sans-serif;padding:40px;text-align:center;color:#333;">Создаём счёт...</h3>');
                 }
 
                 showLoader();
                 try {
                     const res = await apiRequest('/api/topup', 'GET', { amount });
                     hideLoader();
-
                     if (res.pay_url) {
                         currentInvoiceId = res.invoice_id;
-                        if (isTelegram) {
+                        if (isTg) {
                             window.location.href = res.pay_url;
                         } else {
-                            if (newWindow) newWindow.location.href = res.pay_url;
-                            else window.location.href = res.pay_url;
+                            if (newWin) newWin.location.href = res.pay_url;
+                            else window.open(res.pay_url, '_blank');
                             document.getElementById('waitingModal').style.display = 'flex';
                         }
                     } else {
-                        if (newWindow) newWindow.close();
-                        alert('Сервер не вернул ссылку на оплату');
+                        if (newWin) newWin.close();
+                        alert('Не удалось создать счёт');
                     }
                 } catch (e) {
                     hideLoader();
-                    if (newWindow) newWindow.close();
+                    if (newWin) newWin.close();
                     alert('Ошибка: ' + e.message);
                 }
             } else {
-                // Withdraw
                 showLoader();
                 try {
                     await apiRequest('/api/withdraw', 'POST', { amount });
                     hideLoader();
-                    alert('✅ Вывод успешно оформлен!');
+                    alert('✅ Заявка на вывод принята!');
                     updateBalanceUI();
                 } catch (e) {
                     hideLoader();
@@ -665,7 +931,7 @@
         async function checkPaymentStatus() {
             if (!currentInvoiceId) return alert('Счёт не найден');
             const btn = document.getElementById('checkPayBtn');
-            const oldText = btn.textContent;
+            const old = btn.textContent;
             btn.textContent = 'Проверяем...';
             btn.disabled = true;
 
@@ -676,23 +942,19 @@
                     closeWaiting();
                     updateBalanceUI();
                 } else {
-                    alert('⏳ Оплата ещё не поступила.\nСтатус: ' + (res.status || 'ожидание') + '\nПодождите 1–2 минуты и нажмите снова.');
+                    alert('⏳ Оплата ещё не поступила.\nПодождите 1-2 минуты и нажмите снова.');
                 }
             } catch (e) {
                 alert('Ошибка: ' + e.message);
             } finally {
-                btn.textContent = oldText;
+                btn.textContent = old;
                 btn.disabled = false;
             }
         }
 
-        // ========== PROFILE ==========
+        // ================== PROFILE ==================
         function openProfile() {
-            const userId = getUserId();
-            if (!userId) return alert('Сначала войдите через Telegram');
-
-            document.getElementById('userIdDisplay').textContent = userId;
-            document.getElementById('refLink').textContent = `https://t.me/${BOT_USERNAME}?start=ref_${userId}`;
+            if (!getUserId()) return alert('Сначала войдите');
             document.getElementById('profileModal').style.display = 'flex';
         }
 
@@ -705,12 +967,11 @@
             navigator.clipboard.writeText(text).then(() => {
                 alert('Ссылка скопирована!');
             }).catch(() => {
-                // fallback
                 prompt('Скопируйте ссылку:', text);
             });
         }
 
-        // ========== START ==========
+        // ================== START ==================
         window.addEventListener('load', initApp);
         window.addEventListener('focus', () => {
             if (getUserId()) updateBalanceUI();
