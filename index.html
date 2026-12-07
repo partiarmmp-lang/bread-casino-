@@ -63,10 +63,10 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .mbtn.pri{background:linear-gradient(135deg,var(--gold),#e6a800);color:#000}
 .mbtn.pay{background:linear-gradient(135deg,#00c853,#00a844);color:#fff;font-size:15px;padding:16px}
 .mbtn.sec{background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--border)}
-.mbtn:disabled{opacity:.5}
-.steps{text-align:left;font-size:12px;color:#aaa;line-height:1.6;margin:10px 0 14px;background:rgba(255,255,255,.03);border-radius:12px;padding:12px}
+.mbtn:disabled{opacity:.55}
+.steps{text-align:left;font-size:12px;color:#aaa;line-height:1.65;margin:10px 0 14px;background:rgba(255,255,255,.03);border-radius:12px;padding:12px}
 .steps b{color:var(--gold)}
-#status{font-size:13px;color:var(--gold);margin:8px 0;min-height:20px;font-weight:600}
+#status{font-size:12px;color:var(--gold);margin:8px 0 4px;min-height:34px;font-weight:600;line-height:1.35}
 .ref-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
 .ref-item{background:rgba(245,197,24,.07);border:1px solid rgba(245,197,24,.15);border-radius:12px;padding:10px 4px}
 .ref-item .p{font-size:18px;font-weight:900;color:var(--gold);font-family:Orbitron,sans-serif}
@@ -188,205 +188,381 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
 </div>
 
-<div id="loader"><div class="spinner"></div><div style="color:var(--gold);font-weight:700">Создаём счёт...</div></div>
+<div id="loader">
+  <div class="spinner"></div>
+  <div id="loaderText" style="color:var(--gold);font-weight:700">Создаём счёт...</div>
+</div>
 
 <script>
 const API = 'https://bread-casino-14.onrender.com';
 const BOT = 'Poblatoh_bot';
-let invId = null, payUrl = null, pollTimer = null, pollCount = 0;
+let invId = null;
+let payUrl = null;
+let pollTimer = null;
+let pollCount = 0;
 
 function uid(){
-  if(window.Telegram?.WebApp?.initDataUnsafe?.user?.id) return String(Telegram.WebApp.initDataUnsafe.user.id);
+  if(window.Telegram?.WebApp?.initDataUnsafe?.user?.id){
+    return String(Telegram.WebApp.initDataUnsafe.user.id);
+  }
   const p = new URLSearchParams(location.search);
   if(p.has('id')) return p.get('id');
   return localStorage.getItem('tg_user_id') || '';
 }
-function setUid(id){ if(id) localStorage.setItem('tg_user_id', String(id)); }
-function showL(t){ document.getElementById('loader').style.display='flex'; if(t) document.querySelector('#loader div:last-child').textContent=t; }
-function hideL(){ document.getElementById('loader').style.display='none'; }
 
-async function api(ep, method='GET', body=null){
+function setUid(id){
+  if(id) localStorage.setItem('tg_user_id', String(id));
+}
+
+function showL(text){
+  document.getElementById('loader').style.display = 'flex';
+  if(text) document.getElementById('loaderText').textContent = text;
+}
+
+function hideL(){
+  document.getElementById('loader').style.display = 'none';
+}
+
+async function api(ep, method, body){
+  method = method || 'GET';
+  body = body || null;
   let url = API + ep;
   const id = uid();
-  if(id) url += (url.includes('?')?'&':'?') + 'user_id=' + encodeURIComponent(id);
-  const opts = { method };
-  if(method==='GET' && body){ for(const k in body) url += '&'+k+'='+encodeURIComponent(body[k]); }
-  else if(body && method!=='GET'){ opts.headers={'Content-Type':'application/json'}; opts.body=JSON.stringify({...body, user_id:id}); }
+  if(id) url += (url.includes('?') ? '&' : '?') + 'user_id=' + encodeURIComponent(id);
+
+  const opts = { method: method };
+  if(method === 'GET' && body){
+    for(const k in body){
+      url += '&' + k + '=' + encodeURIComponent(body[k]);
+    }
+  } else if(body && method !== 'GET'){
+    opts.headers = { 'Content-Type': 'application/json' };
+    opts.body = JSON.stringify(Object.assign({}, body, { user_id: id }));
+  }
+
   const ctrl = new AbortController();
-  const to = setTimeout(()=>ctrl.abort(), 50000);
+  const to = setTimeout(function(){ ctrl.abort(); }, 45000);
   try{
-    const r = await fetch(url, {...opts, signal:ctrl.signal});
+    const r = await fetch(url, Object.assign({}, opts, { signal: ctrl.signal }));
     const t = await r.text();
-    let d; try{ d=JSON.parse(t); }catch(e){ throw new Error('Сервер вернул не JSON'); }
-    if(!r.ok) throw new Error(d.error || ('HTTP '+r.status));
+    let d;
+    try { d = JSON.parse(t); } catch(e){ throw new Error('Сервер вернул не JSON'); }
+    if(!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
     return d;
-  } finally { clearTimeout(to); }
+  } finally {
+    clearTimeout(to);
+  }
 }
 
 async function init(){
-  const tg = window.Telegram?.WebApp;
-  if(tg){ tg.ready(); tg.expand(); try{ tg.setHeaderColor('#06060e'); tg.setBackgroundColor('#06060e'); }catch(e){} }
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if(tg){
+    tg.ready();
+    tg.expand();
+    try{
+      tg.setHeaderColor('#06060e');
+      tg.setBackgroundColor('#06060e');
+    }catch(e){}
+  }
+
   const sc = document.querySelector('#tgWidget script');
   if(sc) sc.setAttribute('data-auth-url', location.href.split('?')[0]);
+
   let id = uid();
   const p = new URLSearchParams(location.search);
-  if(p.has('id')){ id=p.get('id'); setUid(id); history.replaceState({},'',location.pathname); }
-  if(window.Telegram?.WebApp?.initDataUnsafe?.user){ id=String(Telegram.WebApp.initDataUnsafe.user.id); setUid(id); }
-  if(id){ showMain(id); try{ await api('/api/register','POST',{}); }catch(e){} updateBal(); loadRates(); }
+  if(p.has('id')){
+    id = p.get('id');
+    setUid(id);
+    history.replaceState({}, '', location.pathname);
+  }
+  if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user){
+    id = String(window.Telegram.WebApp.initDataUnsafe.user.id);
+    setUid(id);
+  }
+
+  if(id){
+    showMain(id);
+    try { await api('/api/register', 'POST', {}); } catch(e){}
+    updateBal();
+    loadRates();
+    restorePendingPayment();
+  }
 }
 
 function showMain(id){
-  document.getElementById('auth').style.display='none';
-  document.getElementById('main').style.display='block';
-  document.getElementById('balBox').style.display='block';
-  document.getElementById('bottom').style.display='flex';
-  document.getElementById('uid').textContent=id;
-  document.getElementById('refLink').textContent='https://t.me/'+BOT+'?start=ref_'+id;
+  document.getElementById('auth').style.display = 'none';
+  document.getElementById('main').style.display = 'block';
+  document.getElementById('balBox').style.display = 'block';
+  document.getElementById('bottom').style.display = 'flex';
+  document.getElementById('uid').textContent = id;
+  document.getElementById('refLink').textContent = 'https://t.me/' + BOT + '?start=ref_' + id;
 }
+
 function loginId(){
-  const v=document.getElementById('manId').value.trim();
-  if(!v||!/^\d+$/.test(v)) return alert('Введите Telegram ID');
-  setUid(v); showMain(v); updateBal(); loadRates(); api('/api/register','POST',{}).catch(()=>{});
+  const v = document.getElementById('manId').value.trim();
+  if(!v || !/^\d+$/.test(v)) return alert('Введите Telegram ID');
+  setUid(v);
+  showMain(v);
+  updateBal();
+  loadRates();
+  api('/api/register', 'POST', {}).catch(function(){});
+  restorePendingPayment();
 }
 
 async function updateBal(){
   try{
     const d = await api('/api/balance');
-    const m = parseFloat(d.balance ?? d.real ?? 0);
-    const b = parseFloat(d.bonus ?? 0);
+    const m = parseFloat(d.balance != null ? d.balance : (d.real != null ? d.real : 0));
+    const b = parseFloat(d.bonus != null ? d.bonus : 0);
     document.getElementById('balMain').textContent = m.toFixed(2);
     document.getElementById('balBonus').textContent = b.toFixed(2);
-    window._usdt = m+b; updateCurr();
-  }catch(e){ document.getElementById('balMain').textContent='—'; }
+    window._usdt = m + b;
+    updateCurr();
+  }catch(e){
+    document.getElementById('balMain').textContent = '—';
+  }
 }
+
 async function loadRates(){
   try{
-    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=rub,usd,eur');
-    const d=await r.json();
-    window._rates={rub:d.tether.rub,usd:d.tether.usd,eur:d.tether.eur};
+    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=rub,usd,eur');
+    const d = await r.json();
+    window._rates = { rub: d.tether.rub, usd: d.tether.usd, eur: d.tether.eur };
     updateCurr();
   }catch(e){}
 }
+
 function updateCurr(){
-  if(!window._usdt||!window._rates) return;
-  document.getElementById('rub').textContent=(window._usdt*window._rates.rub).toFixed(0);
-  document.getElementById('usd').textContent=(window._usdt*window._rates.usd).toFixed(2);
-  document.getElementById('eur').textContent=(window._usdt*window._rates.eur).toFixed(2);
+  if(!window._usdt || !window._rates) return;
+  document.getElementById('rub').textContent = (window._usdt * window._rates.rub).toFixed(0);
+  document.getElementById('usd').textContent = (window._usdt * window._rates.usd).toFixed(2);
+  document.getElementById('eur').textContent = (window._usdt * window._rates.eur).toFixed(2);
 }
 
 function closeAll(){
   stopPoll();
-  document.getElementById('depStep1').style.display='none';
-  document.getElementById('depStep2').style.display='none';
-  document.getElementById('wdModal').style.display='none';
+  document.getElementById('depStep1').style.display = 'none';
+  document.getElementById('depStep2').style.display = 'none';
+  document.getElementById('wdModal').style.display = 'none';
 }
+
 function openDeposit(){
   if(!uid()) return alert('Сначала войдите');
-  document.getElementById('depAmount').value=5;
-  document.getElementById('depStep1').style.display='flex';
+  document.getElementById('depAmount').value = 5;
+  document.getElementById('depStep1').style.display = 'flex';
 }
+
 function openWithdraw(){
   if(!uid()) return alert('Сначала войдите');
-  document.getElementById('wdAmount').value=3;
-  document.getElementById('wdModal').style.display='flex';
+  document.getElementById('wdAmount').value = 3;
+  document.getElementById('wdModal').style.display = 'flex';
+}
+
+function savePending(id, url, amount){
+  localStorage.setItem('pending_invoice_id', id);
+  if(url) localStorage.setItem('pending_pay_url', url);
+  if(amount != null) localStorage.setItem('pending_amount', String(amount));
+}
+
+function clearPending(){
+  localStorage.removeItem('pending_invoice_id');
+  localStorage.removeItem('pending_pay_url');
+  localStorage.removeItem('pending_amount');
+}
+
+function restorePendingPayment(){
+  const pending = localStorage.getItem('pending_invoice_id');
+  const url = localStorage.getItem('pending_pay_url');
+  if(!pending) return;
+  invId = pending;
+  payUrl = url;
+  const payBtn = document.getElementById('payBtn');
+  if(url){
+    payBtn.href = url;
+    payBtn.onclick = function(e){
+      try{
+        if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink){
+          e.preventDefault();
+          window.Telegram.WebApp.openLink(url);
+          return false;
+        }
+      }catch(err){}
+      return true;
+    };
+  }
+  document.getElementById('status').textContent = 'Есть незакрытый счёт. Оплати и нажми «Я оплатил»';
+  document.getElementById('depStep2').style.display = 'flex';
+  startPoll();
 }
 
 async function createInvoice(){
   const amount = parseFloat(document.getElementById('depAmount').value);
   if(!amount || amount < 0.05) return alert('Минимум 0.05 USDT');
+
   const btn = document.getElementById('createBtn');
   btn.disabled = true;
   showL('Создаём счёт...');
-  let res=null, lastErr=null;
-  for(let i=0;i<2;i++){
+
+  let res = null;
+  let lastErr = null;
+
+  for(let i = 0; i < 2; i++){
     try{
-      res = await api('/api/topup','GET',{amount});
+      res = await api('/api/topup', 'GET', { amount: amount });
       if(res && res.pay_url) break;
-      lastErr = (res && res.error) || 'Нет ссылки';
-    }catch(e){ lastErr = e.message; }
-    if(i===0) await new Promise(r=>setTimeout(r,1200));
+      lastErr = (res && res.error) ? res.error : 'Нет ссылки на оплату';
+    }catch(e){
+      lastErr = e.message;
+    }
+    if(i === 0) await new Promise(function(r){ setTimeout(r, 1200); });
   }
+
   hideL();
   btn.disabled = false;
+
   if(!res || !res.pay_url){
-    alert('Не удалось создать счёт:\n' + (lastErr||'ошибка'));
+    alert('Не удалось создать счёт:\n' + (lastErr || 'ошибка'));
     return;
   }
+
   invId = res.invoice_id;
   payUrl = res.pay_url;
+  savePending(invId, payUrl, amount);
+
   const payBtn = document.getElementById('payBtn');
   payBtn.href = payUrl;
   payBtn.onclick = function(e){
-    // Telegram WebApp
     try{
-      if(window.Telegram?.WebApp?.openLink){
+      if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink){
         e.preventDefault();
-        Telegram.WebApp.openLink(payUrl);
+        window.Telegram.WebApp.openLink(payUrl);
         return false;
       }
     }catch(err){}
     return true;
   };
-  document.getElementById('depStep1').style.display='none';
-  document.getElementById('depStep2').style.display='flex';
-  document.getElementById('status').textContent = 'Счёт на ' + amount + ' USDT создан';
+
+  document.getElementById('depStep1').style.display = 'none';
+  document.getElementById('depStep2').style.display = 'flex';
+  document.getElementById('status').textContent = 'Счёт на ' + amount + ' USDT создан. Нажми зелёную кнопку.';
   startPoll();
 }
 
 function startPoll(){
   stopPoll();
   pollCount = 0;
-  pollTimer = setInterval(()=>checkPaid(false), 5000);
+  pollTimer = setInterval(function(){ checkPaid(false); }, 6000);
 }
-function stopPoll(){ if(pollTimer){ clearInterval(pollTimer); pollTimer=null; } }
 
-async function checkPaid(manual){
-  if(!invId) return;
-  const status = document.getElementById('status');
-  const btn = document.getElementById('paidBtn');
-  if(manual){ btn.disabled=true; btn.textContent='Проверяем...'; }
-  pollCount++;
-  try{
-    const res = await api('/api/check_payment/' + invId);
-    if(res.paid){
-      stopPoll();
-      status.textContent = '✅ Оплата найдена! Баланс зачислен';
-      alert('🎉 Оплата получена! Баланс обновлён.');
-      closeAll();
-      updateBal();
-    } else {
-      status.textContent = 'Пока не оплачено · проверка #' + pollCount;
-    }
-  }catch(e){
-    status.textContent = 'Ошибка проверки: ' + e.message;
-  } finally {
-    if(manual){ btn.disabled=false; btn.textContent='✅ Я оплатил'; }
+function stopPoll(){
+  if(pollTimer){
+    clearInterval(pollTimer);
+    pollTimer = null;
   }
 }
-function confirmPaid(){ checkPaid(true); }
+
+async function checkPaid(manual){
+  if(!invId){
+    invId = localStorage.getItem('pending_invoice_id');
+  }
+  if(!invId){
+    if(manual) alert('Нет активного счёта. Создай новый.');
+    return;
+  }
+
+  const status = document.getElementById('status');
+  const btn = document.getElementById('paidBtn');
+
+  if(manual){
+    btn.disabled = true;
+    btn.textContent = 'Проверяем...';
+  }
+
+  pollCount += 1;
+
+  const ctrl = new AbortController();
+  const to = setTimeout(function(){ ctrl.abort(); }, 15000);
+
+  try{
+    const id = uid();
+    let url = API + '/api/check_payment/' + encodeURIComponent(invId);
+    if(id) url += '?user_id=' + encodeURIComponent(id);
+
+    const r = await fetch(url, { signal: ctrl.signal });
+    const t = await r.text();
+    let d;
+    try { d = JSON.parse(t); } catch(e){ throw new Error('Не JSON от сервера'); }
+
+    if(d.paid){
+      if(d.error_credit){
+        status.textContent = 'Оплата есть, но зачисление: ' + d.error_credit;
+        if(manual) alert('Оплата найдена в XRocket, но баланс не зачислился:\n' + d.error_credit + (d.info ? ('\n' + d.info) : ''));
+      } else {
+        stopPoll();
+        clearPending();
+        status.textContent = '✅ Оплата найдена! Баланс зачислен.';
+        if(manual) alert('🎉 Деньги зачислены!');
+        closeAll();
+        updateBal();
+      }
+    } else {
+      status.textContent = 'Пока не оплачено · #' + pollCount + (d.info ? (' · ' + d.info) : '');
+    }
+  } catch(e){
+    if(e.name === 'AbortError'){
+      status.textContent = 'Таймаут 15 сек. Нажми «Я оплатил» ещё раз.';
+    } else {
+      status.textContent = 'Ошибка: ' + e.message;
+    }
+  } finally {
+    clearTimeout(to);
+    if(manual){
+      btn.disabled = false;
+      btn.textContent = '✅ Я оплатил';
+    }
+  }
+}
+
+function confirmPaid(){
+  checkPaid(true);
+}
 
 async function doWithdraw(){
   const amount = parseFloat(document.getElementById('wdAmount').value);
   if(!amount || amount < 3) return alert('Минимум 3 USDT');
   showL('Отправка...');
   try{
-    await api('/api/withdraw','POST',{amount});
+    await api('/api/withdraw', 'POST', { amount: amount });
     hideL();
     alert('✅ Заявка на вывод принята');
     closeAll();
     updateBal();
-  }catch(e){ hideL(); alert('Ошибка: '+e.message); }
+  }catch(e){
+    hideL();
+    alert('Ошибка: ' + e.message);
+  }
 }
 
-function openProfile(){ if(!uid()) return alert('Войдите'); document.getElementById('profModal').style.display='flex'; }
-function closeProfile(){ document.getElementById('profModal').style.display='none'; }
+function openProfile(){
+  if(!uid()) return alert('Войдите');
+  document.getElementById('profModal').style.display = 'flex';
+}
+
+function closeProfile(){
+  document.getElementById('profModal').style.display = 'none';
+}
+
 function copyRef(){
-  const t=document.getElementById('refLink').textContent;
-  navigator.clipboard.writeText(t).then(()=>alert('Скопировано!')).catch(()=>prompt('Скопируйте:',t));
+  const t = document.getElementById('refLink').textContent;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ alert('Скопировано!'); }).catch(function(){ prompt('Скопируйте:', t); });
+  } else {
+    prompt('Скопируйте:', t);
+  }
 }
 
 window.addEventListener('load', init);
-window.addEventListener('focus', ()=>{ if(uid()) updateBal(); });
+window.addEventListener('focus', function(){ if(uid()) updateBal(); });
 </script>
 </body>
 </html>
