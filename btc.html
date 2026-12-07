@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BREAD | BTC Прогноз</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@600;800&family=Orbitron:wght@700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#07070f;color:#fff;font-family:Inter,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
+.header{width:100%;max-width:400px;display:flex;justify-content:space-between;margin-bottom:20px}
+.back{background:rgba(255,255,255,.08);border:none;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;cursor:pointer}
+.bal{font-weight:800;color:#f5c518}
+.price{font-family:Orbitron,sans-serif;font-size:28px;font-weight:900;margin:10px 0;color:#f5c518}
+.sub{font-size:12px;color:#888;margin-bottom:20px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:360px;margin-bottom:16px}
+.btn{padding:20px;border:none;border-radius:18px;font-weight:900;font-size:16px;cursor:pointer;color:#fff}
+.btn.up{background:linear-gradient(135deg,#00c853,#009940)}
+.btn.down{background:linear-gradient(135deg,#ff3d57,#c62828)}
+.btn:active{transform:scale(.97)}
+input{width:100%;max-width:360px;background:#111;border:1px solid #333;border-radius:14px;padding:14px;color:#fff;font-size:17px;text-align:center;font-weight:700;margin-bottom:12px}
+#timer{font-size:14px;color:#aaa;margin-top:10px;min-height:20px}
+#res{font-size:18px;font-weight:800;margin-top:14px;min-height:28px}
+</style>
+</head>
+<body>
+<div class="header">
+  <button class="back" onclick="location.href='index.html'">← Назад</button>
+  <div class="bal">💰 <span id="bal">0.00</span></div>
+</div>
+<div style="font-size:13px;color:#888">Текущая цена Bitcoin</div>
+<div class="price" id="price">Загрузка...</div>
+<div class="sub">Угадайте направление через 30 секунд</div>
+<input type="number" id="bet" value="0.10" step="0.05" min="0.05">
+<div class="btns">
+  <button class="btn up" onclick="start('up')">📈 ВВЕРХ x1.85</button>
+  <button class="btn down" onclick="start('down')">📉 ВНИЗ x1.85</button>
+</div>
+<div id="timer"></div>
+<div id="res"></div>
+
+<script>
+const API='https://bread-casino-14.onrender.com';
+let userId=null, startPrice=0, locked=false;
+function getId(){
+  if(window.Telegram?.WebApp?.initDataUnsafe?.user?.id) return String(Telegram.WebApp.initDataUnsafe.user.id);
+  return localStorage.getItem('tg_user_id');
+}
+async function loadPrice(){
+  try{
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd');
+    const d=await r.json();
+    document.getElementById('price').textContent='$'+d.bitcoin.usd.toLocaleString();
+    return d.bitcoin.usd;
+  }catch(e){document.getElementById('price').textContent='Ошибка';return 0}
+}
+async function fetchBal(){
+  if(!userId)return;
+  try{const r=await fetch(API+'/api/balance?user_id='+userId);const d=await r.json();document.getElementById('bal').textContent=(d.balance||d.real||0).toFixed(2)}catch(e){}
+}
+async function start(dir){
+  if(locked||!userId) return;
+  const bet=parseFloat(document.getElementById('bet').value);
+  if(bet<0.05) return alert('Мин. 0.05');
+  locked=true;
+  startPrice=await loadPrice();
+  let left=30;
+  document.getElementById('timer').textContent='Ожидание: 30 сек...';
+  document.getElementById('res').textContent='';
+  const t=setInterval(async()=>{
+    left--;
+    document.getElementById('timer').textContent='Ожидание: '+left+' сек...';
+    if(left<=0){
+      clearInterval(t);
+      const end=await loadPrice();
+      const up=end>startPrice;
+      const win=(dir==='up'&&up)||(dir==='down'&&!up);
+      const mult=1.85;
+      document.getElementById('res').textContent=win?`🎉 Верно! +${(bet*mult).toFixed(2)}`:`😢 Неверно. Цена ${up?'выросла':'упала'}`;
+      document.getElementById('res').style.color=win?'#00e676':'#ff5252';
+      document.getElementById('timer').textContent='';
+      locked=false;
+      try{const a=JSON.parse(localStorage.getItem('bread_achs')||'[]');if(!a.includes('btc')){a.push('btc');localStorage.setItem('bread_achs',JSON.stringify(a))}}catch(e){}
+      fetchBal();
+    }
+  },1000);
+}
+userId=getId();
+if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
+loadPrice();if(userId)fetchBal();
+setInterval(loadPrice,15000);
+</script>
+</body>
+</html>
