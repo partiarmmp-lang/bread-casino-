@@ -28,10 +28,14 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .manual input{flex:1;background:rgba(0,0,0,.45);border:1px solid var(--border);border-radius:12px;padding:12px;color:#fff;font-size:15px;outline:none;font-family:inherit}
 .manual button{background:var(--gold);color:#000;border:none;border-radius:12px;padding:0 16px;font-weight:700}
 .main{display:none;max-width:480px;margin:0 auto;padding:14px 14px 0;position:relative;z-index:1}
-.promo{background:linear-gradient(90deg,rgba(245,197,24,.15),rgba(255,120,0,.08));border:1px solid rgba(245,197,24,.25);border-radius:16px;padding:13px 15px;margin-bottom:16px;display:flex;align-items:center;gap:12px}
-.promo .ico{font-size:26px}
-.promo strong{display:block;font-size:13px;color:var(--gold)}
-.promo span{font-size:11px;color:var(--muted)}
+.promo,.token{border-radius:16px;padding:13px 15px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.promo{background:linear-gradient(90deg,rgba(245,197,24,.15),rgba(255,120,0,.08));border:1px solid rgba(245,197,24,.25)}
+.token{background:linear-gradient(90deg,rgba(80,120,255,.18),rgba(180,60,255,.12));border:1px solid rgba(120,140,255,.35)}
+.promo .ico,.token .ico{font-size:26px}
+.promo strong,.token strong{display:block;font-size:13px;color:var(--gold)}
+.token strong{color:#a8c0ff}
+.promo span,.token span{font-size:11px;color:var(--muted)}
+.token a{margin-left:auto;background:#4c6fff;color:#fff;text-decoration:none;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
 .btn{padding:14px;border:none;border-radius:15px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
 .btn:active{transform:scale(.97)}
@@ -102,22 +106,35 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 </section>
 
 <main class="main" id="main">
+  <div class="token">
+    <div class="ico">🪙</div>
+    <div style="flex:1;min-width:0">
+      <strong>Монета BREADC</strong>
+      <span>Купи на Blum → бонус на депозит и рефку</span>
+    </div>
+    <a href="https://t.me/blum/app?startapp=memepadjetton_BREADC_MeNWE-ref_10fSW10P3L" target="_blank" rel="noopener">Купить</a>
+  </div>
+
   <div class="promo">
     <div class="ico">🎁</div>
     <div><strong>Бонус на депозит</strong><span>До +50% на первый депозит</span></div>
   </div>
+
   <div class="actions">
     <button class="btn btn-dep" onclick="openDeposit()">💳 Пополнить</button>
     <button class="btn btn-wd" onclick="openWithdraw()">💸 Вывести</button>
   </div>
+
   <div class="currencies">
     <div class="cur">≈ <b id="rub">—</b> ₽</div>
     <div class="cur">≈ <b id="usd">—</b> $</div>
     <div class="cur">≈ <b id="eur">—</b> €</div>
   </div>
+
   <div class="label">Игры</div>
   <div class="games">
     <a href="wheel.html" class="gcard feat"><div class="gicon">🎡</div><div class="gtitle">Колесо Фортуны</div></a>
+    <a href="breadc.html" class="gcard feat" style="background:linear-gradient(135deg,rgba(80,120,255,.15),rgba(180,60,255,.08));border-color:rgba(120,140,255,.35)"><div class="gicon">📈</div><div class="gtitle" style="color:#a8c0ff">Курс BREADC</div></a>
     <a href="slots.html" class="gcard"><div class="badge">HOT</div><div class="gicon">🎰</div><div class="gtitle">Deluxe Slots</div></a>
     <a href="crash.html" class="gcard"><div class="gicon">🚀</div><div class="gtitle">Crash</div></a>
     <a href="plinko.html" class="gcard"><div class="gicon">🔵</div><div class="gtitle">Plinko</div></a>
@@ -135,7 +152,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   <div class="nav" onclick="location.reload()"><div class="ico">🔄</div>Обновить</div>
 </nav>
 
-<!-- Шаг 1: сумма -->
 <div class="modal-bg" id="depStep1">
   <div class="modal">
     <h3>Пополнение</h3>
@@ -146,7 +162,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
 </div>
 
-<!-- Шаг 2: ссылка + подтверждение -->
 <div class="modal-bg" id="depStep2">
   <div class="modal">
     <h3>Оплата XRocket</h3>
@@ -162,7 +177,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
 </div>
 
-<!-- Вывод -->
 <div class="modal-bg" id="wdModal">
   <div class="modal">
     <h3>Вывод</h3>
@@ -183,7 +197,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
       <div class="ref-item"><div class="p">1%</div><div class="l">3 уровень</div></div>
     </div>
     <div class="ref-box" id="refLink">—</div>
-    <button class="mbtn pri" onclick="copyRef()">Скопировать ссылку</button>
+    <a class="mbtn pay" style="background:linear-gradient(135deg,#4c6fff,#7a5cff)" href="https://t.me/blum/app?startapp=memepadjetton_BREADC_MeNWE-ref_10fSW10P3L" target="_blank" rel="noopener">Купить BREADC на Blum</a>
+    <button class="mbtn pri" onclick="copyRef()">Скопировать реф-ссылку</button>
     <button class="mbtn sec" onclick="closeProfile()">Закрыть</button>
   </div>
 </div>
@@ -194,373 +209,192 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 </div>
 
 <script>
-const API = 'https://bread-casino-14.onrender.com';
-const BOT = 'Poblatoh_bot';
-let invId = null;
-let payUrl = null;
-let pollTimer = null;
-let pollCount = 0;
+const API='https://bread-casino-14.onrender.com';
+const BOT='Poblatoh_bot';
+let invId=null, payUrl=null, pollTimer=null, pollCount=0;
 
 function uid(){
-  if(window.Telegram?.WebApp?.initDataUnsafe?.user?.id){
-    return String(Telegram.WebApp.initDataUnsafe.user.id);
+  if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user){
+    return String(window.Telegram.WebApp.initDataUnsafe.user.id);
   }
-  const p = new URLSearchParams(location.search);
+  const p=new URLSearchParams(location.search);
   if(p.has('id')) return p.get('id');
-  return localStorage.getItem('tg_user_id') || '';
+  return localStorage.getItem('tg_user_id')||'';
 }
-
-function setUid(id){
-  if(id) localStorage.setItem('tg_user_id', String(id));
-}
-
-function showL(text){
-  document.getElementById('loader').style.display = 'flex';
-  if(text) document.getElementById('loaderText').textContent = text;
-}
-
-function hideL(){
-  document.getElementById('loader').style.display = 'none';
-}
+function setUid(id){ if(id) localStorage.setItem('tg_user_id', String(id)); }
+function showL(t){ document.getElementById('loader').style.display='flex'; if(t) document.getElementById('loaderText').textContent=t; }
+function hideL(){ document.getElementById('loader').style.display='none'; }
 
 async function api(ep, method, body){
-  method = method || 'GET';
-  body = body || null;
-  let url = API + ep;
-  const id = uid();
-  if(id) url += (url.includes('?') ? '&' : '?') + 'user_id=' + encodeURIComponent(id);
-
-  const opts = { method: method };
-  if(method === 'GET' && body){
-    for(const k in body){
-      url += '&' + k + '=' + encodeURIComponent(body[k]);
-    }
-  } else if(body && method !== 'GET'){
-    opts.headers = { 'Content-Type': 'application/json' };
-    opts.body = JSON.stringify(Object.assign({}, body, { user_id: id }));
-  }
-
-  const ctrl = new AbortController();
-  const to = setTimeout(function(){ ctrl.abort(); }, 45000);
+  method=method||'GET'; body=body||null;
+  let url=API+ep;
+  const id=uid();
+  if(id) url+=(url.includes('?')?'&':'?')+'user_id='+encodeURIComponent(id);
+  const opts={method:method};
+  if(method==='GET'&&body){ for(const k in body) url+='&'+k+'='+encodeURIComponent(body[k]); }
+  else if(body&&method!=='GET'){ opts.headers={'Content-Type':'application/json'}; opts.body=JSON.stringify(Object.assign({},body,{user_id:id})); }
+  const ctrl=new AbortController();
+  const to=setTimeout(function(){ctrl.abort();},45000);
   try{
-    const r = await fetch(url, Object.assign({}, opts, { signal: ctrl.signal }));
-    const t = await r.text();
-    let d;
-    try { d = JSON.parse(t); } catch(e){ throw new Error('Сервер вернул не JSON'); }
-    if(!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    const r=await fetch(url, Object.assign({},opts,{signal:ctrl.signal}));
+    const t=await r.text();
+    let d; try{d=JSON.parse(t);}catch(e){throw new Error('Сервер вернул не JSON');}
+    if(!r.ok) throw new Error(d.error||('HTTP '+r.status));
     return d;
-  } finally {
-    clearTimeout(to);
-  }
+  } finally { clearTimeout(to); }
 }
 
 async function init(){
-  const tg = window.Telegram && window.Telegram.WebApp;
-  if(tg){
-    tg.ready();
-    tg.expand();
-    try{
-      tg.setHeaderColor('#06060e');
-      tg.setBackgroundColor('#06060e');
-    }catch(e){}
-  }
-
-  const sc = document.querySelector('#tgWidget script');
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  if(tg){ tg.ready(); tg.expand(); try{tg.setHeaderColor('#06060e');tg.setBackgroundColor('#06060e');}catch(e){} }
+  const sc=document.querySelector('#tgWidget script');
   if(sc) sc.setAttribute('data-auth-url', location.href.split('?')[0]);
-
-  let id = uid();
-  const p = new URLSearchParams(location.search);
-  if(p.has('id')){
-    id = p.get('id');
-    setUid(id);
-    history.replaceState({}, '', location.pathname);
+  let id=uid();
+  const p=new URLSearchParams(location.search);
+  if(p.has('id')){ id=p.get('id'); setUid(id); history.replaceState({},'',location.pathname); }
+  if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user){
+    id=String(window.Telegram.WebApp.initDataUnsafe.user.id); setUid(id);
   }
-  if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user){
-    id = String(window.Telegram.WebApp.initDataUnsafe.user.id);
-    setUid(id);
-  }
-
-  if(id){
-    showMain(id);
-    try { await api('/api/register', 'POST', {}); } catch(e){}
-    updateBal();
-    loadRates();
-    restorePendingPayment();
-  }
+  if(id){ showMain(id); try{await api('/api/register','POST',{});}catch(e){} updateBal(); loadRates(); restorePendingPayment(); }
 }
 
 function showMain(id){
-  document.getElementById('auth').style.display = 'none';
-  document.getElementById('main').style.display = 'block';
-  document.getElementById('balBox').style.display = 'block';
-  document.getElementById('bottom').style.display = 'flex';
-  document.getElementById('uid').textContent = id;
-  document.getElementById('refLink').textContent = 'https://t.me/' + BOT + '?start=ref_' + id;
+  document.getElementById('auth').style.display='none';
+  document.getElementById('main').style.display='block';
+  document.getElementById('balBox').style.display='block';
+  document.getElementById('bottom').style.display='flex';
+  document.getElementById('uid').textContent=id;
+  document.getElementById('refLink').textContent='https://t.me/'+BOT+'?start=ref_'+id;
 }
-
 function loginId(){
-  const v = document.getElementById('manId').value.trim();
-  if(!v || !/^\d+$/.test(v)) return alert('Введите Telegram ID');
-  setUid(v);
-  showMain(v);
-  updateBal();
-  loadRates();
-  api('/api/register', 'POST', {}).catch(function(){});
-  restorePendingPayment();
+  const v=document.getElementById('manId').value.trim();
+  if(!v||!/^\d+$/.test(v)) return alert('Введите Telegram ID');
+  setUid(v); showMain(v); updateBal(); loadRates(); api('/api/register','POST',{}).catch(function(){}); restorePendingPayment();
 }
-
 async function updateBal(){
   try{
-    const d = await api('/api/balance');
-    const m = parseFloat(d.balance != null ? d.balance : (d.real != null ? d.real : 0));
-    const b = parseFloat(d.bonus != null ? d.bonus : 0);
-    document.getElementById('balMain').textContent = m.toFixed(2);
-    document.getElementById('balBonus').textContent = b.toFixed(2);
-    window._usdt = m + b;
-    updateCurr();
-  }catch(e){
-    document.getElementById('balMain').textContent = '—';
-  }
+    const d=await api('/api/balance');
+    const m=parseFloat(d.balance!=null?d.balance:(d.real!=null?d.real:0));
+    const b=parseFloat(d.bonus!=null?d.bonus:0);
+    document.getElementById('balMain').textContent=m.toFixed(2);
+    document.getElementById('balBonus').textContent=b.toFixed(2);
+    window._usdt=m+b; updateCurr();
+  }catch(e){ document.getElementById('balMain').textContent='—'; }
 }
-
 async function loadRates(){
   try{
-    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=rub,usd,eur');
-    const d = await r.json();
-    window._rates = { rub: d.tether.rub, usd: d.tether.usd, eur: d.tether.eur };
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=rub,usd,eur');
+    const d=await r.json();
+    window._rates={rub:d.tether.rub,usd:d.tether.usd,eur:d.tether.eur};
     updateCurr();
   }catch(e){}
 }
-
 function updateCurr(){
-  if(!window._usdt || !window._rates) return;
-  document.getElementById('rub').textContent = (window._usdt * window._rates.rub).toFixed(0);
-  document.getElementById('usd').textContent = (window._usdt * window._rates.usd).toFixed(2);
-  document.getElementById('eur').textContent = (window._usdt * window._rates.eur).toFixed(2);
+  if(!window._usdt||!window._rates) return;
+  document.getElementById('rub').textContent=(window._usdt*window._rates.rub).toFixed(0);
+  document.getElementById('usd').textContent=(window._usdt*window._rates.usd).toFixed(2);
+  document.getElementById('eur').textContent=(window._usdt*window._rates.eur).toFixed(2);
 }
-
-function closeAll(){
-  stopPoll();
-  document.getElementById('depStep1').style.display = 'none';
-  document.getElementById('depStep2').style.display = 'none';
-  document.getElementById('wdModal').style.display = 'none';
-}
-
-function openDeposit(){
-  if(!uid()) return alert('Сначала войдите');
-  document.getElementById('depAmount').value = 5;
-  document.getElementById('depStep1').style.display = 'flex';
-}
-
-function openWithdraw(){
-  if(!uid()) return alert('Сначала войдите');
-  document.getElementById('wdAmount').value = 3;
-  document.getElementById('wdModal').style.display = 'flex';
-}
-
-function savePending(id, url, amount){
-  localStorage.setItem('pending_invoice_id', id);
-  if(url) localStorage.setItem('pending_pay_url', url);
-  if(amount != null) localStorage.setItem('pending_amount', String(amount));
-}
-
-function clearPending(){
-  localStorage.removeItem('pending_invoice_id');
-  localStorage.removeItem('pending_pay_url');
-  localStorage.removeItem('pending_amount');
-}
-
+function closeAll(){ stopPoll(); document.getElementById('depStep1').style.display='none'; document.getElementById('depStep2').style.display='none'; document.getElementById('wdModal').style.display='none'; }
+function openDeposit(){ if(!uid()) return alert('Сначала войдите'); document.getElementById('depAmount').value=5; document.getElementById('depStep1').style.display='flex'; }
+function openWithdraw(){ if(!uid()) return alert('Сначала войдите'); document.getElementById('wdAmount').value=3; document.getElementById('wdModal').style.display='flex'; }
+function savePending(id,url,amount){ localStorage.setItem('pending_invoice_id',id); if(url) localStorage.setItem('pending_pay_url',url); if(amount!=null) localStorage.setItem('pending_amount',String(amount)); }
+function clearPending(){ localStorage.removeItem('pending_invoice_id'); localStorage.removeItem('pending_pay_url'); localStorage.removeItem('pending_amount'); }
 function restorePendingPayment(){
-  const pending = localStorage.getItem('pending_invoice_id');
-  const url = localStorage.getItem('pending_pay_url');
+  const pending=localStorage.getItem('pending_invoice_id');
+  const url=localStorage.getItem('pending_pay_url');
   if(!pending) return;
-  invId = pending;
-  payUrl = url;
-  const payBtn = document.getElementById('payBtn');
+  invId=pending; payUrl=url;
+  const payBtn=document.getElementById('payBtn');
   if(url){
-    payBtn.href = url;
-    payBtn.onclick = function(e){
-      try{
-        if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink){
-          e.preventDefault();
-          window.Telegram.WebApp.openLink(url);
-          return false;
-        }
-      }catch(err){}
+    payBtn.href=url;
+    payBtn.onclick=function(e){
+      try{ if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.openLink){ e.preventDefault(); window.Telegram.WebApp.openLink(url); return false; } }catch(err){}
       return true;
     };
   }
-  document.getElementById('status').textContent = 'Есть незакрытый счёт. Оплати и нажми «Я оплатил»';
-  document.getElementById('depStep2').style.display = 'flex';
+  document.getElementById('status').textContent='Есть незакрытый счёт. Оплати и нажми «Я оплатил»';
+  document.getElementById('depStep2').style.display='flex';
   startPoll();
 }
-
 async function createInvoice(){
-  const amount = parseFloat(document.getElementById('depAmount').value);
-  if(!amount || amount < 0.05) return alert('Минимум 0.05 USDT');
-
-  const btn = document.getElementById('createBtn');
-  btn.disabled = true;
-  showL('Создаём счёт...');
-
-  let res = null;
-  let lastErr = null;
-
-  for(let i = 0; i < 2; i++){
-    try{
-      res = await api('/api/topup', 'GET', { amount: amount });
-      if(res && res.pay_url) break;
-      lastErr = (res && res.error) ? res.error : 'Нет ссылки на оплату';
-    }catch(e){
-      lastErr = e.message;
-    }
-    if(i === 0) await new Promise(function(r){ setTimeout(r, 1200); });
+  const amount=parseFloat(document.getElementById('depAmount').value);
+  if(!amount||amount<0.05) return alert('Минимум 0.05 USDT');
+  const btn=document.getElementById('createBtn');
+  btn.disabled=true; showL('Создаём счёт...');
+  let res=null, lastErr=null;
+  for(let i=0;i<2;i++){
+    try{ res=await api('/api/topup','GET',{amount:amount}); if(res&&res.pay_url) break; lastErr=(res&&res.error)?res.error:'Нет ссылки'; }
+    catch(e){ lastErr=e.message; }
+    if(i===0) await new Promise(function(r){setTimeout(r,1200);});
   }
-
-  hideL();
-  btn.disabled = false;
-
-  if(!res || !res.pay_url){
-    alert('Не удалось создать счёт:\n' + (lastErr || 'ошибка'));
-    return;
-  }
-
-  invId = res.invoice_id;
-  payUrl = res.pay_url;
-  savePending(invId, payUrl, amount);
-
-  const payBtn = document.getElementById('payBtn');
-  payBtn.href = payUrl;
-  payBtn.onclick = function(e){
-    try{
-      if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink){
-        e.preventDefault();
-        window.Telegram.WebApp.openLink(payUrl);
-        return false;
-      }
-    }catch(err){}
+  hideL(); btn.disabled=false;
+  if(!res||!res.pay_url){ alert('Не удалось создать счёт:\n'+(lastErr||'ошибка')); return; }
+  invId=res.invoice_id; payUrl=res.pay_url; savePending(invId,payUrl,amount);
+  const payBtn=document.getElementById('payBtn');
+  payBtn.href=payUrl;
+  payBtn.onclick=function(e){
+    try{ if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.openLink){ e.preventDefault(); window.Telegram.WebApp.openLink(payUrl); return false; } }catch(err){}
     return true;
   };
-
-  document.getElementById('depStep1').style.display = 'none';
-  document.getElementById('depStep2').style.display = 'flex';
-  document.getElementById('status').textContent = 'Счёт на ' + amount + ' USDT создан. Нажми зелёную кнопку.';
+  document.getElementById('depStep1').style.display='none';
+  document.getElementById('depStep2').style.display='flex';
+  document.getElementById('status').textContent='Счёт на '+amount+' USDT создан. Нажми зелёную кнопку.';
   startPoll();
 }
-
-function startPoll(){
-  stopPoll();
-  pollCount = 0;
-  pollTimer = setInterval(function(){ checkPaid(false); }, 6000);
-}
-
-function stopPoll(){
-  if(pollTimer){
-    clearInterval(pollTimer);
-    pollTimer = null;
-  }
-}
-
+function startPoll(){ stopPoll(); pollCount=0; pollTimer=setInterval(function(){checkPaid(false);},6000); }
+function stopPoll(){ if(pollTimer){ clearInterval(pollTimer); pollTimer=null; } }
 async function checkPaid(manual){
-  if(!invId){
-    invId = localStorage.getItem('pending_invoice_id');
-  }
-  if(!invId){
-    if(manual) alert('Нет активного счёта. Создай новый.');
-    return;
-  }
-
-  const status = document.getElementById('status');
-  const btn = document.getElementById('paidBtn');
-
-  if(manual){
-    btn.disabled = true;
-    btn.textContent = 'Проверяем...';
-  }
-
-  pollCount += 1;
-
-  const ctrl = new AbortController();
-  const to = setTimeout(function(){ ctrl.abort(); }, 15000);
-
+  if(!invId) invId=localStorage.getItem('pending_invoice_id');
+  if(!invId){ if(manual) alert('Нет активного счёта. Создай новый.'); return; }
+  const status=document.getElementById('status');
+  const btn=document.getElementById('paidBtn');
+  if(manual){ btn.disabled=true; btn.textContent='Проверяем...'; }
+  pollCount+=1;
+  const ctrl=new AbortController();
+  const to=setTimeout(function(){ctrl.abort();},15000);
   try{
-    const id = uid();
-    let url = API + '/api/check_payment/' + encodeURIComponent(invId);
-    if(id) url += '?user_id=' + encodeURIComponent(id);
-
-    const r = await fetch(url, { signal: ctrl.signal });
-    const t = await r.text();
-    let d;
-    try { d = JSON.parse(t); } catch(e){ throw new Error('Не JSON от сервера'); }
-
+    const id=uid();
+    let url=API+'/api/check_payment/'+encodeURIComponent(invId);
+    if(id) url+='?user_id='+encodeURIComponent(id);
+    const r=await fetch(url,{signal:ctrl.signal});
+    const t=await r.text();
+    let d; try{d=JSON.parse(t);}catch(e){throw new Error('Не JSON от сервера');}
     if(d.paid){
       if(d.error_credit){
-        status.textContent = 'Оплата есть, но зачисление: ' + d.error_credit;
-        if(manual) alert('Оплата найдена в XRocket, но баланс не зачислился:\n' + d.error_credit + (d.info ? ('\n' + d.info) : ''));
+        status.textContent='Оплата есть, но зачисление: '+d.error_credit;
+        if(manual) alert('Оплата найдена, но баланс не зачислился:\n'+d.error_credit+(d.info?('\n'+d.info):''));
       } else {
-        stopPoll();
-        clearPending();
-        status.textContent = '✅ Оплата найдена! Баланс зачислен.';
+        stopPoll(); clearPending();
+        status.textContent='✅ Оплата найдена! Баланс зачислен.';
         if(manual) alert('🎉 Деньги зачислены!');
-        closeAll();
-        updateBal();
+        closeAll(); updateBal();
       }
     } else {
-      status.textContent = 'Пока не оплачено · #' + pollCount + (d.info ? (' · ' + d.info) : '');
+      status.textContent='Пока не оплачено · #'+pollCount+(d.info?(' · '+d.info):'');
     }
-  } catch(e){
-    if(e.name === 'AbortError'){
-      status.textContent = 'Таймаут 15 сек. Нажми «Я оплатил» ещё раз.';
-    } else {
-      status.textContent = 'Ошибка: ' + e.message;
-    }
-  } finally {
-    clearTimeout(to);
-    if(manual){
-      btn.disabled = false;
-      btn.textContent = '✅ Я оплатил';
-    }
-  }
-}
-
-function confirmPaid(){
-  checkPaid(true);
-}
-
-async function doWithdraw(){
-  const amount = parseFloat(document.getElementById('wdAmount').value);
-  if(!amount || amount < 3) return alert('Минимум 3 USDT');
-  showL('Отправка...');
-  try{
-    await api('/api/withdraw', 'POST', { amount: amount });
-    hideL();
-    alert('✅ Заявка на вывод принята');
-    closeAll();
-    updateBal();
   }catch(e){
-    hideL();
-    alert('Ошибка: ' + e.message);
+    status.textContent=(e.name==='AbortError')?'Таймаут 15 сек. Нажми ещё раз.':('Ошибка: '+e.message);
+  }finally{
+    clearTimeout(to);
+    if(manual){ btn.disabled=false; btn.textContent='✅ Я оплатил'; }
   }
 }
-
-function openProfile(){
-  if(!uid()) return alert('Войдите');
-  document.getElementById('profModal').style.display = 'flex';
+function confirmPaid(){ checkPaid(true); }
+async function doWithdraw(){
+  const amount=parseFloat(document.getElementById('wdAmount').value);
+  if(!amount||amount<3) return alert('Минимум 3 USDT');
+  showL('Отправка...');
+  try{ await api('/api/withdraw','POST',{amount:amount}); hideL(); alert('✅ Заявка на вывод принята'); closeAll(); updateBal(); }
+  catch(e){ hideL(); alert('Ошибка: '+e.message); }
 }
-
-function closeProfile(){
-  document.getElementById('profModal').style.display = 'none';
-}
-
+function openProfile(){ if(!uid()) return alert('Войдите'); document.getElementById('profModal').style.display='flex'; }
+function closeProfile(){ document.getElementById('profModal').style.display='none'; }
 function copyRef(){
-  const t = document.getElementById('refLink').textContent;
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(t).then(function(){ alert('Скопировано!'); }).catch(function(){ prompt('Скопируйте:', t); });
-  } else {
-    prompt('Скопируйте:', t);
-  }
+  const t=document.getElementById('refLink').textContent;
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){alert('Скопировано!');}).catch(function(){prompt('Скопируйте:',t);});
+  else prompt('Скопируйте:',t);
 }
-
 window.addEventListener('load', init);
 window.addEventListener('focus', function(){ if(uid()) updateBal(); });
 </script>
