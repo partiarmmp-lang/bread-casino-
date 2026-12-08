@@ -648,7 +648,101 @@ def api_slots():
     if total > 0:
         run_async(update_balance(user_id, total))
     return jsonify({"success": True, "grid": grid, "win": total, "freespins_won": 10 if scatter >= 3 else 0, "balance": run_async(get_balance(user_id))})
+@app.route("/api/dice", methods=["POST", "OPTIONS"])
+def api_dice():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    user_id = data.get("user_id")
+    bet = float(data.get("bet", 0.1) or 0.1)
+    target = float(data.get("target", 50) or 50)
+    direction = (data.get("direction") or "under").lower()
+    if not user_id:
+        return jsonify({"error": "No user ID"}), 400
+    if bet < 0.05:
+        return jsonify({"error": "Мин. 0.05"}), 400
+    target = max(1.0, min(99.0, target))
+    if not run_async(try_deduct_balance(user_id, bet)):
+        return jsonify({"error": "Недостаточно средств"}), 400
+    roll = round(random.uniform(0, 100), 2)
+    win_chance = target if direction == "under" else (100 - target)
+    mult = round(0.99 * (100 / max(win_chance, 1)), 4)
+    won = (roll < target) if direction == "under" else (roll > target)
+    payout = round(bet * mult, 6) if won else 0.0
+    if payout > 0:
+        run_async(update_balance(user_id, payout))
+    return jsonify({"success": True, "roll": roll, "won": won, "multiplier": mult, "payout": payout, "balance": run_async(get_balance(user_id))})
 
+
+@app.route("/api/limbo", methods=["POST", "OPTIONS"])
+def api_limbo():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    user_id = data.get("user_id")
+    bet = float(data.get("bet", 0.1) or 0.1)
+    target = float(data.get("target", 2) or 2)
+    if not user_id:
+        return jsonify({"error": "No user ID"}), 400
+    if bet < 0.05:
+        return jsonify({"error": "Мин. 0.05"}), 400
+    target = max(1.01, min(1000.0, target))
+    if not run_async(try_deduct_balance(user_id, bet)):
+        return jsonify({"error": "Недостаточно средств"}), 400
+    r = max(1e-9, random.random())
+    crash = max(1.0, round(0.99 / r, 2))
+    won = crash >= target
+    payout = round(bet * target, 6) if won else 0.0
+    if payout > 0:
+        run_async(update_balance(user_id, payout))
+    return jsonify({"success": True, "crash": crash, "target": target, "won": won, "payout": payout, "balance": run_async(get_balance(user_id))})
+
+
+@app.route("/api/blackjack", methods=["POST", "OPTIONS"])
+def api_blackjack():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    user_id = data.get("user_id")
+    bet = float(data.get("bet", 0.1) or 0.1)
+    if not user_id:
+        return jsonify({"error": "No user ID"}), 400
+    if bet < 0.05:
+        return jsonify({"error": "Мин. 0.05"}), 400
+    if not run_async(try_deduct_balance(user_id, bet)):
+        return jsonify({"error": "Недостаточно средств"}), 400
+
+    def card():
+        v = random.randint(1, 13)
+        return 10 if v > 10 else (11 if v == 1 else v)
+
+    def total(hand):
+        s = sum(hand)
+        aces = hand.count(11)
+        while s > 21 and aces:
+            s -= 10
+            aces -= 1
+        return s
+
+    player = [card(), card()]
+    dealer = [card(), card()]
+    while total(player) < 17:
+        player.append(card())
+    while total(dealer) < 17:
+        dealer.append(card())
+    pt, dt = total(player), total(dealer)
+    if pt > 21:
+        result, mult = "lose", 0
+    elif dt > 21 or pt > dt:
+        result, mult = "win", 2
+    elif pt == dt:
+        result, mult = "push", 1
+    else:
+        result, mult = "lose", 0
+    payout = round(bet * mult, 6)
+    if payout > 0:
+        run_async(update_balance(user_id, payout))
+    return jsonify({"success": True, "player": player, "dealer": dealer, "player_total": pt, "dealer_total": dt, "result": result, "payout": payout, "balance": run_async(get_balance(user_id))})
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
