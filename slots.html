@@ -1,246 +1,295 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BREAD CASINO | Slots</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap');
-        body { background: #0f0f0f; color: #fff; font-family: 'Montserrat', sans-serif; text-align: center; margin: 0; padding: 10px; user-select: none; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
-        .header { width: 100%; padding: 15px; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; background: rgba(0,0,0,0.5); position: absolute; top: 0; z-index: 10; }
-        .back-btn { background: #333; color: white; border: none; padding: 8px 15px; border-radius: 10px; font-weight: bold; cursor: pointer; }
-        h1 { font-size: 22px; color: #ffcc00; margin: 60px 0 5px 0; text-shadow: 0 0 10px rgba(255, 204, 0, 0.5); }
-        .balance { font-size: 18px; color: #00ff00; font-weight: 700; margin-bottom: 15px; }
-        .slot-machine { background: #1a1a1a; border: 3px solid #ffcc00; border-radius: 15px; padding: 10px; width: 100%; max-width: 360px; box-sizing: border-box; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
-        .reels-grid { display: flex; justify-content: space-between; gap: 4px; }
-        .reel-column { flex: 1; background: #fff; border-radius: 5px; height: 210px; overflow: hidden; position: relative; box-shadow: inset 0 10px 10px -10px rgba(0,0,0,0.8), inset 0 -10px 10px -10px rgba(0,0,0,0.8); }
-        .reel-strip { position: absolute; top: 0; left: 0; width: 100%; display: flex; flex-direction: column; }
-        .symbol { font-size: 35px; height: 70px; display: flex; align-items: center; justify-content: center; }
-        .controls { margin-top: 15px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 10px; }
-        .row { display: flex; justify-content: space-between; align-items: center; background: #1a1a1a; padding: 10px 15px; border-radius: 10px; border: 1px solid #333; }
-        .row button { background: #444; color: #fff; border: none; width: 30px; height: 30px; border-radius: 5px; font-size: 18px; cursor: pointer; }
-        .row input { background: transparent; border: none; color: #ffcc00; font-size: 18px; font-weight: bold; width: 60px; text-align: center; }
-        .spin-btn { background: linear-gradient(180deg, #ffcc00 0%, #ff8800 100%); color: #000; border: none; padding: 15px; font-size: 20px; font-weight: 900; border-radius: 10px; cursor: pointer; text-transform: uppercase; box-shadow: 0 5px 0 #aa5500; transition: all 0.1s; margin-top: 5px; }
-        .spin-btn:active { transform: translateY(5px); box-shadow: 0 0 0 #aa5500; }
-        .spin-btn:disabled { background: #555; color: #888; box-shadow: 0 5px 0 #333; transform: translateY(5px); }
-        #overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 100; flex-direction: column; }
-        #overlay.show { display: flex; }
-        .win-box { background: #111; border: 3px solid #ffcc00; padding: 30px; border-radius: 20px; text-align: center; animation: pop 0.3s ease-out; }
-        @keyframes pop { 0% { transform: scale(0.5); } 100% { transform: scale(1); } }
-        .win-text { font-size: 32px; color: #00ff00; font-weight: 900; margin-bottom: 10px; }
-        .freespin-text { font-size: 24px; color: #ffcc00; font-weight: 900; margin-bottom: 20px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BREAD | Slots 3x5</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@600;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:Inter,sans-serif;background:#06060e;color:#fff;min-height:100vh;padding:10px;max-width:480px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.back{background:#1a1a28;border:none;color:#fff;padding:8px 12px;border-radius:10px;font-weight:700}
+.bal{font-weight:800;color:#f5c518}
+.demo-on{color:#00e5ff;font-size:11px;font-weight:800}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:4px}
+.tabs button{flex:0 0 auto;border:1px solid #333;background:#12121c;color:#aaa;padding:8px 12px;border-radius:20px;font-size:11px;font-weight:700}
+.tabs button.on{background:linear-gradient(135deg,#f5c518,#e6a800);color:#000;border:none}
+.machine{background:linear-gradient(180deg,#1a1a2a,#0c0c14);border:2px solid #333;border-radius:18px;padding:12px;position:relative;overflow:hidden}
+.machine.t-gold{border-color:#f5c518;box-shadow:0 0 28px rgba(245,197,24,.25)}
+.machine.t-neon{border-color:#b44dff;box-shadow:0 0 28px rgba(180,80,255,.3)}
+.machine.t-egypt{border-color:#d4a017;box-shadow:0 0 28px rgba(212,160,23,.25)}
+.machine.t-fire{border-color:#ff5722;box-shadow:0 0 28px rgba(255,87,34,.25)}
+.machine.t-space{border-color:#4fc3f7;box-shadow:0 0 28px rgba(79,195,247,.25)}
+.mtitle{font-family:Orbitron,sans-serif;text-align:center;font-size:14px;margin-bottom:8px}
+.frame{background:#000;border-radius:12px;padding:6px;border:2px solid #222;position:relative}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.cell{aspect-ratio:1;background:linear-gradient(180deg,#1e1e2a,#0a0a10);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5.5vw,28px);border:1px solid #2a2a38;position:relative;overflow:hidden}
+.cell.spinning .s{animation:sp .07s linear infinite}
+@keyframes sp{0%{transform:translateY(-30%);filter:blur(4px)}100%{transform:translateY(30%);filter:blur(4px)}}
+.cell.hl{box-shadow:inset 0 0 0 2px #f5c518,0 0 12px rgba(245,197,24,.5);background:#2a2208}
+.cell.sc{box-shadow:inset 0 0 0 2px #00e5ff}
+.ctrl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+.lab{font-size:9px;color:#777;margin-bottom:3px}
+input,select{width:100%;background:#111;border:1px solid #333;border-radius:10px;padding:10px 6px;color:#fff;font-weight:700;text-align:center;font-size:13px}
+.row{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:8px}
+.btn{border:none;border-radius:12px;padding:13px;font-weight:800;font-size:13px;cursor:pointer}
+.btn-d{background:rgba(0,229,255,.12);border:1px solid #00e5ff;color:#00e5ff}
+.btn-s{background:linear-gradient(135deg,#f5c518,#e6a800);color:#000;font-family:Orbitron,sans-serif;font-size:15px}
+.btn-s:disabled{opacity:.4}
+.btn-fs{background:linear-gradient(135deg,#7c4dff,#b44dff);color:#fff;display:none}
+#msg{text-align:center;min-height:26px;margin-top:8px;font-weight:800;font-size:14px}
+#fsinfo{text-align:center;color:#b44dff;font-size:12px;font-weight:700;min-height:16px}
+.pay{font-size:9px;color:#666;margin-top:8px;line-height:1.4;text-align:center}
+.flash{position:absolute;inset:0;background:radial-gradient(circle,rgba(245,197,24,.4),transparent 65%);opacity:0;pointer-events:none;z-index:10}
+.flash.on{animation:fl .5s ease}
+@keyframes fl{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:12;overflow:hidden}
+.fx i{position:absolute;font-style:normal;font-size:20px;animation:fall 1.1s ease-in forwards}
+@keyframes fall{to{transform:translateY(320px) rotate(400deg);opacity:0}}
+</style>
 </head>
 <body>
-    <div class="header">
-        <button class="back-btn" onclick="goBack()">⬅️ Назад</button>
+<div class="top">
+  <button class="back" onclick="location.href='index.html'">← Назад</button>
+  <div style="text-align:right">
+    <div class="bal">💰 <span id="bal">0.00</span></div>
+    <div class="demo-on" id="demoLab" style="display:none">DEMO MODE</div>
+  </div>
+</div>
+<div class="tabs" id="tabs"></div>
+<div class="machine" id="machine">
+  <div class="flash" id="flash"></div>
+  <div class="fx" id="fx"></div>
+  <div class="mtitle" id="mtitle">Classic</div>
+  <div id="fsinfo"></div>
+  <div class="frame">
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="ctrl">
+    <div><div class="lab">Ставка / линия</div><input type="number" id="bet" value="0.05" step="0.05" min="0.05"></div>
+    <div><div class="lab">Линии</div>
+      <select id="lines">
+        <option value="1">1</option>
+        <option value="5">5</option>
+        <option value="10" selected>10</option>
+        <option value="20">20</option>
+      </select>
     </div>
-    <h1>🎰 DELUXE SLOTS</h1>
-    <div class="balance">Баланс: <span id="balance-val">...</span> USDT</div>
-    <div class="slot-machine"><div class="reels-grid" id="grid"></div></div>
-    <div class="controls">
-        <div class="row">
-            <span>Ставка (на линию):</span>
-            <div><button onclick="changeBet('line', -0.01)">-</button><input type="number" id="betLine" value="0.01" readonly><button onclick="changeBet('line', 0.01)">+</button></div>
-        </div>
-        <div class="row">
-            <span>Линии (1-3):</span>
-            <div><button onclick="changeBet('lines', -1)">-</button><input type="number" id="linesCount" value="1" readonly><button onclick="changeBet('lines', 1)">+</button></div>
-        </div>
-        <div style="color:#aaa; font-size:14px;">Итого ставка: <b id="totalBet" style="color:#ffcc00;">0.01</b> USDT</div>
-        <button class="spin-btn" id="spinBtn" onclick="spin()">Крутить</button>
-        <div style="font-size: 14px; color: #ffcc00; margin-top: 5px; font-weight:bold;" id="freespinStatus"></div>
-    </div>
-    <div id="overlay" onclick="closeOverlay()"><div class="win-box"><div class="win-text" id="winAmount">+0.00 USDT</div><div class="freespin-text" id="winFree" style="display:none;">+10 ФРИСПИНОВ!</div></div></div>
+    <div><div class="lab">Итого ставка</div><input type="text" id="total" value="0.50" readonly></div>
+  </div>
+  <div class="row">
+    <button class="btn btn-d" id="demoBtn" onclick="toggleDemo()">Demo OFF</button>
+    <button class="btn btn-s" id="go" onclick="spin()">SPIN</button>
+  </div>
+  <button class="btn btn-fs" id="fsBtn" onclick="spin()" style="width:100%;margin-top:6px">FREE SPIN</button>
+  <div id="msg"></div>
+  <div class="pay" id="pay"></div>
+</div>
+<script>
+const API='https://bread-casino-14.onrender.com';
+const COLS=5, ROWS=3;
+const LINES20=[
+  [[1,0],[1,1],[1,2],[1,3],[1,4]],
+  [[0,0],[0,1],[0,2],[0,3],[0,4]],
+  [[2,0],[2,1],[2,2],[2,3],[2,4]],
+  [[0,0],[1,1],[2,2],[1,3],[0,4]],
+  [[2,0],[1,1],[0,2],[1,3],[2,4]],
+  [[0,0],[0,1],[1,2],[2,3],[2,4]],
+  [[2,0],[2,1],[1,2],[0,3],[0,4]],
+  [[1,0],[0,1],[0,2],[0,3],[1,4]],
+  [[1,0],[2,1],[2,2],[2,3],[1,4]],
+  [[0,0],[1,1],[1,2],[1,3],[0,4]],
+  [[2,0],[1,1],[1,2],[1,3],[2,4]],
+  [[1,0],[1,1],[0,2],[1,3],[1,4]],
+  [[1,0],[1,1],[2,2],[1,3],[1,4]],
+  [[0,0],[1,1],[0,2],[1,3],[0,4]],
+  [[2,0],[1,1],[2,2],[1,3],[2,4]],
+  [[1,0],[0,1],[1,2],[0,3],[1,4]],
+  [[1,0],[2,1],[1,2],[2,3],[1,4]],
+  [[0,0],[0,1],[1,2],[0,3],[0,4]],
+  [[2,0],[2,1],[1,2],[2,3],[2,4]],
+  [[0,0],[1,1],[2,2],[2,3],[2,4]]
+];const GAMES={
+  classic:{name:'Fruit Deluxe',cls:'',symbols:['🍒','🍋','🍊','🍇','🍉','🔔','⭐','7️⃣'],weights:[22,18,16,12,10,8,8,6],scatter:'⭐',wild:'7️⃣',
+    pay:{'7️⃣':[0,0,5,25,100],'⭐':[0,0,4,15,50],'🔔':[0,0,3,10,30],'🍉':[0,0,2,8,20],'🍇':[0,0,2,6,15],'🍊':[0,0,1,4,10],'🍋':[0,0,1,3,8],'🍒':[0,0,1,2,5]}},
+  gold:{name:'Golden Bread',cls:'t-gold',symbols:['🍞','🥖','🥐','🧀','⭐','💎','👑','7️⃣'],weights:[22,18,16,12,10,8,8,6],scatter:'⭐',wild:'7️⃣',
+    pay:{'7️⃣':[0,0,8,40,150],'👑':[0,0,6,25,80],'💎':[0,0,4,15,50],'⭐':[0,0,3,12,40],'🧀':[0,0,2,8,20],'🥐':[0,0,2,6,15],'🥖':[0,0,1,4,10],'🍞':[0,0,1,3,8]}},
+  neon:{name:'Neon Night',cls:'t-neon',symbols:['💜','💙','💚','💖','⚡','🌙','🔮','👽'],weights:[22,18,16,12,10,8,8,6],scatter:'🌙',wild:'👽',
+    pay:{'👽':[0,0,8,35,120],'🔮':[0,0,5,20,70],'🌙':[0,0,4,15,50],'⚡':[0,0,3,12,35],'💖':[0,0,2,8,20],'💚':[0,0,2,6,15],'💙':[0,0,1,4,10],'💜':[0,0,1,3,8]}},
+  egypt:{name:'Egypt Gold',cls:'t-egypt',symbols:['🐪','🏺','👁️','🔺','☀️','🐍','𓂀','👑'],weights:[22,18,16,12,10,8,8,6],scatter:'☀️',wild:'👑',
+    pay:{'👑':[0,0,10,45,160],'𓂀':[0,0,6,28,90],'🐍':[0,0,4,18,55],'☀️':[0,0,3,12,40],'🔺':[0,0,2,8,22],'👁️':[0,0,2,6,15],'🏺':[0,0,1,4,10],'🐪':[0,0,1,3,8]}},
+  fire:{name:'Fire Dragon',cls:'t-fire',symbols:['🪨','🗡️','🛡️','🔥','🐉','💎','⚡','👑'],weights:[22,18,16,12,10,8,8,6],scatter:'🔥',wild:'👑',
+    pay:{'👑':[0,0,12,50,200],'⚡':[0,0,6,30,100],'💎':[0,0,5,20,70],'🐉':[0,0,4,15,50],'🔥':[0,0,3,12,35],'🛡️':[0,0,2,8,20],'🗡️':[0,0,1,4,12],'🪨':[0,0,1,3,8]}},
+  space:{name:'Cosmic Run',cls:'t-space',symbols:['🌑','☄️','🪐','🌟','🛸','🚀','👽','💫'],weights:[22,18,16,12,10,8,8,6],scatter:'🌟',wild:'💫',
+    pay:{'💫':[0,0,10,40,140],'👽':[0,0,6,25,80],'🚀':[0,0,4,18,55],'🛸':[0,0,3,12,40],'🌟':[0,0,3,10,30],'🪐':[0,0,2,6,15],'☄️':[0,0,1,4,10],'🌑':[0,0,1,3,8]}}
+};
 
-    <script>
-        const API_URL = "https://bread-casino-14.onrender.com";
-        const SYMBOLS = ["🍒", "🍋", "🍇", "🔔", "⭐", "💎", "7️⃣"];
-        const REELS = 5;
-        const SYMBOLS_PER_REEL = 15;
-        let balance = 0.00;
-        let userId = null;
-        let isSpinning = false;
-        let freespinsLeft = 0;
-        let betLine = 0.01;
-        let linesCount = 1;
-        let reelStrips = [];
+let game='classic', demo=localStorage.getItem('slots_demo')==='1', userId=null, busy=false;
+let freeSpins=0, fsMult=1, gridData=[];
 
-        // УЛУЧШЕННОЕ ПОЛУЧЕНИЕ ID
-        function getUserId() {
-            // 1. Проверяем Telegram WebApp
-            if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
-                return window.Telegram.WebApp.initDataUnsafe.user.id;
-            }
-            // 2. Проверяем URL (если открыто в браузере)
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.has('id')) {
-                return urlParams.get('id');
-            }
-            // 3. Проверяем localStorage
-            return localStorage.getItem('tg_user_id') || null;
-        }
-
-        const tg = window.Telegram.WebApp;
-        tg.ready(); 
-        tg.expand();
-
-        userId = getUserId();
-        
-        if (userId) {
-            console.log("User ID найден:", userId);
-            fetchBalance();
-        } else {
-            console.error("User ID не найден!");
-            document.getElementById('balance-val').innerText = "Ошибка ID";
-        }
-
-        function goBack() { window.location.href = 'index.html'; }
-
-        function fetchBalance() {
-            console.log("Запрос баланса для ID:", userId);
-            fetch(API_URL + '/api/balance?user_id=' + userId)
-            .then(res => {
-                if (!res.ok) throw new Error("Сервер вернул ошибку " + res.status);
-                return res.json();
-            })
-            .then(data => {
-                console.log("Ответ от сервера:", data);
-                if(data.error) {
-                    document.getElementById('balance-val').innerText = "Ошибка: " + data.error;
-                    return;
-                }
-                balance = data.balance || 0;
-                updateBalanceUI();
-            })
-            .catch(err => {
-                console.error("Ошибка сети:", err);
-                document.getElementById('balance-val').innerText = "Ошибка сети";
-            });
-        }
-
-        function updateBalanceUI() {
-            document.getElementById('balance-val').innerText = balance.toFixed(2);
-        }
-
-        // --- СОЗДАНИЕ БАРАБАНОВ ---
-        const gridContainer = document.getElementById('grid');
-        for (let c = 0; c < REELS; c++) {
-            const column = document.createElement('div');
-            column.className = 'reel-column';
-            const strip = document.createElement('div');
-            strip.className = 'reel-strip';
-            strip.id = 'strip-' + c;
-            for (let i = 0; i < SYMBOLS_PER_REEL; i++) {
-                const sym = document.createElement('div');
-                sym.className = 'symbol';
-                sym.innerText = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
-                strip.appendChild(sym);
-            }
-            column.appendChild(strip);
-            gridContainer.appendChild(column);
-            reelStrips.push(strip);
-        }
-
-        function changeBet(type, amount) {
-            if (isSpinning || freespinsLeft > 0) return;
-            if (type === 'line') {
-                betLine += amount;
-                if (betLine < 0.01) betLine = 0.01;
-                document.getElementById('betLine').value = betLine.toFixed(2);
-            } else if (type === 'lines') {
-                linesCount += amount;
-                if (linesCount < 1) linesCount = 1;
-                if (linesCount > 3) linesCount = 3;
-                document.getElementById('linesCount').value = linesCount;
-            }
-            document.getElementById('totalBet').innerText = (betLine * linesCount).toFixed(2);
-        }
-
-        function spin() {
-            if (isSpinning || !userId) return;
-            let totalBet = parseFloat((betLine * linesCount).toFixed(2));
-            if (freespinsLeft === 0) {
-                if (balance < totalBet) { alert("Недостаточно средств!"); return; }
-                balance -= totalBet;
-                updateBalanceUI();
-            } else {
-                freespinsLeft--;
-                updateFreespinUI();
-            }
-
-            isSpinning = true;
-            document.getElementById('spinBtn').disabled = true;
-
-            fetch(API_URL + '/api/slots?user_id=' + userId, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ bet: totalBet, bet_line: betLine, lines: linesCount, is_freespin: (freespinsLeft > 0) })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.error) { alert(data.error); isSpinning = false; document.getElementById('spinBtn').disabled = false; return; }
-                const resultGrid = data.grid; 
-                for (let c = 0; c < REELS; c++) {
-                    animateReel(reelStrips[c], resultGrid[1][c], 1000 + (c * 300));
-                }
-                setTimeout(() => {
-                    balance = data.balance;
-                    updateBalanceUI();
-                    if (data.freespins_won > 0) { freespinsLeft += data.freespins_won; updateFreespinUI(); showOverlay(data.win, data.freespins_won); playSound('win'); } 
-                    else if (data.win > 0) { showOverlay(data.win, 0); playSound('win'); } 
-                    else { playSound('lose'); }
-                    isSpinning = false;
-                    document.getElementById('spinBtn').disabled = false;
-                }, 2600); 
-            })
-            .catch(err => { alert("Ошибка сети при игре."); isSpinning = false; document.getElementById('spinBtn').disabled = false; });
-        }
-
-        function animateReel(strip, targetSym, duration) {
-            const children = strip.children;
-            let targetIdx = 0;
-            for (let i = 0; i < children.length; i++) {
-                if (children[i].innerText === targetSym) { targetIdx = i; if(i > 5) break; }
-            }
-            const h = 70; 
-            const finalY = -(targetIdx - 1) * h;
-            strip.style.transition = 'none'; strip.style.transform = `translateY(0px)`; void strip.offsetWidth;
-            strip.style.transition = `transform ${duration}ms cubic-bezier(0.1, 0.7, 0.1, 1)`; strip.style.transform = `translateY(${finalY}px)`;
-        }
-
-        function updateFreespinUI() {
-            const status = document.getElementById('freespinStatus');
-            if (freespinsLeft > 0) {
-                status.innerText = `🔥 ФРИСПИНЫ: ${freespinsLeft} (x2)`;
-                document.getElementById('spinBtn').innerText = 'КРУТИТЬ БЕСПЛАТНО';
-                document.getElementById('spinBtn').style.background = '#00c853';
-            } else {
-                status.innerText = '';
-                document.getElementById('spinBtn').innerText = 'КРУТИТЬ';
-                document.getElementById('spinBtn').style.background = 'linear-gradient(180deg, #ffcc00 0%, #ff8800 100%)';
-            }
-        }
-
-        function showOverlay(winAmount, freespinsWon) {
-            const overlay = document.getElementById('overlay');
-            document.getElementById('winAmount').innerText = `+${winAmount.toFixed(2)} USDT`;
-            const freeText = document.getElementById('winFree');
-            if (freespinsWon > 0) { freeText.style.display = 'block'; freeText.innerText = `+${freespinsWon} ФРИСПИНОВ!`; } 
-            else { freeText.style.display = 'none'; }
-            overlay.classList.add('show');
-        }
-        function closeOverlay() { document.getElementById('overlay').classList.remove('show'); }
-
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        const audioCtx = new AudioContext();
-        function playSound(type) {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            if (type === 'win') { osc.type = 'triangle'; osc.frequency.setValueAtTime(440, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.2); gain.gain.setValueAtTime(0.1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5); osc.start(); osc.stop(audioCtx.currentTime + 0.5); } 
-            else { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.3); gain.gain.setValueAtTime(0.1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3); osc.start(); osc.stop(audioCtx.currentTime + 0.3); }
-        }
-    </script>
+function getId(){
+  if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user)
+    return String(window.Telegram.WebApp.initDataUnsafe.user.id);
+  return localStorage.getItem('tg_user_id');
+}
+function buildTabs(){
+  document.getElementById('tabs').innerHTML=Object.keys(GAMES).map(k=>{
+    const g=GAMES[k];
+    return '<button class="'+(k===game?'on':'')+'" onclick="setGame(\''+k+'\')">'+g.name+'</button>';
+  }).join('');
+}
+function setGame(k){
+  game=k; buildTabs();
+  const g=GAMES[k];
+  document.getElementById('machine').className='machine '+g.cls;
+  document.getElementById('mtitle').textContent=g.name;
+  document.getElementById('pay').textContent='3-5 в линию · Scatter '+g.scatter+' = фриспины · Wild '+g.wild;
+  buildGridUI(); fillRandom(); document.getElementById('msg').textContent='';
+}
+function buildGridUI(){
+  const el=document.getElementById('grid'); let h='';
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) h+='<div class="cell" id="c'+r+'_'+c+'"><span class="s">?</span></div>';
+  el.innerHTML=h;
+}
+function randSym(g){
+  const w=g.weights,t=w.reduce((a,b)=>a+b,0); let r=Math.random()*t,c=0;
+  for(let i=0;i<g.symbols.length;i++){c+=w[i];if(r<=c)return g.symbols[i];}
+  return g.symbols[0];
+}
+function fillRandom(){
+  const g=GAMES[game]; gridData=[];
+  for(let r=0;r<ROWS;r++){ gridData[r]=[];
+    for(let c=0;c<COLS;c++){
+      gridData[r][c]=randSym(g);
+      const cell=document.getElementById('c'+r+'_'+c);
+      cell.classList.remove('hl','sc','spinning');
+      cell.querySelector('.s').textContent=gridData[r][c];
+    }
+  }
+}
+function updTotal(){
+  const bet=parseFloat(document.getElementById('bet').value)||0.05;
+  const lines=parseInt(document.getElementById('lines').value,10)||10;
+  document.getElementById('total').value=(bet*lines).toFixed(2);
+}
+document.getElementById('bet').oninput=updTotal;
+document.getElementById('lines').onchange=updTotal;
+function toggleDemo(){ demo=!demo; localStorage.setItem('slots_demo',demo?'1':'0'); syncDemo(); }
+function syncDemo(){
+  document.getElementById('demoBtn').textContent=demo?'Demo ON':'Demo OFF';
+  document.getElementById('demoLab').style.display=demo?'block':'none';
+}
+async function fetchBal(){
+  if(!userId)return;
+  try{
+    const r=await fetch(API+'/api/balance?user_id='+encodeURIComponent(userId));
+    const d=await r.json();
+    document.getElementById('bal').textContent=(parseFloat(d.balance!=null?d.balance:d.real||0)).toFixed(2);
+  }catch(e){}
+}
+function countScatter(g){
+  let n=0; for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(gridData[r][c]===g.scatter) n++; return n;
+}
+function evalLines(g, betLine, numLines){
+  const used=LINES20.slice(0,numLines); let total=0; const hl=new Set();
+  used.forEach(line=>{
+    const syms=line.map(([r,c])=>gridData[r][c]);
+    let base=syms[0]; if(base===g.scatter) return;
+    let k=1;
+    for(let i=1;i<5;i++){
+      if(syms[i]===base||syms[i]===g.wild||base===g.wild){
+        if(base===g.wild&&syms[i]!==g.wild) base=syms[i]; k++;
+      } else break;
+    }
+    if(k>=3&&base!==g.scatter){
+      const table=g.pay[base];
+      if(table){ const m=table[k]||0; if(m>0){ total+=betLine*m; for(let i=0;i<k;i++) hl.add(line[i][0]+'_'+line[i][1]); } }
+    }
+  });
+  return {total, hl};
+}
+function celebrate(hl, big){
+  document.getElementById('flash').classList.remove('on');
+  void document.getElementById('flash').offsetWidth;
+  document.getElementById('flash').classList.add('on');
+  hl.forEach(key=>{ const el=document.getElementById('c'+key); if(el) el.classList.add('hl'); });
+  const fx=document.getElementById('fx'); const n=big?20:12; const pool=['*','$','+'];
+  for(let i=0;i<n;i++){
+    const e=document.createElement('i'); e.textContent=pool[i%pool.length];
+    e.style.left=(5+Math.random()*90)+'%'; e.style.animationDelay=(Math.random()*0.35)+'s';
+    fx.appendChild(e); setTimeout(()=>e.remove(),1200);
+  }
+}async function spin(){
+  if(busy) return;
+  const g=GAMES[game];
+  const betLine=parseFloat(document.getElementById('bet').value)||0.05;
+  const numLines=parseInt(document.getElementById('lines').value,10)||10;
+  const totalBet=betLine*numLines;
+  if(betLine<0.05) return alert('Min 0.05');
+  const isFS=freeSpins>0;
+  busy=true;
+  document.getElementById('go').disabled=true;
+  document.getElementById('fsBtn').disabled=true;
+  document.getElementById('msg').textContent='';
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    const cell=document.getElementById('c'+r+'_'+c);
+    cell.classList.remove('hl','sc'); cell.classList.add('spinning');
+  }
+  await new Promise(r=>setTimeout(r,500));
+  gridData=[];
+  for(let r=0;r<ROWS;r++){ gridData[r]=[]; for(let c=0;c<COLS;c++) gridData[r][c]=randSym(g); }
+  for(let c=0;c<COLS;c++){
+    await new Promise(r=>setTimeout(r,120));
+    for(let r=0;r<ROWS;r++){
+      const cell=document.getElementById('c'+r+'_'+c);
+      cell.classList.remove('spinning');
+      cell.querySelector('.s').textContent=gridData[r][c];
+    }
+  }
+  const sc=countScatter(g);
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    if(gridData[r][c]===g.scatter) document.getElementById('c'+r+'_'+c).classList.add('sc');
+  }
+  let {total, hl}=evalLines(g, betLine, numLines);
+  if(isFS) total*=fsMult;
+  if(sc>=3){
+    const add=sc===3?10:sc===4?15:25;
+    freeSpins+=add; fsMult=sc>=4?2:1;
+    document.getElementById('msg').textContent='+'+add+' FREE SPINS'+(fsMult>1?' x2':'');
+    document.getElementById('msg').style.color='#00e5ff';
+  }
+  if(isFS) freeSpins=Math.max(0,freeSpins-1);
+  if(total>0){
+    celebrate(hl, total>=totalBet*10);
+    document.getElementById('msg').textContent=(demo?'DEMO · ':'')+(isFS?'FS · ':'')+'+'+total.toFixed(4)+' USDT';
+    document.getElementById('msg').style.color='#00e676';
+  } else if(sc<3){
+    document.getElementById('msg').textContent=demo?'DEMO · miss':(isFS?'FS · miss':'miss');
+    document.getElementById('msg').style.color='#ff5252';
+  }
+  if(!demo && userId && !isFS){
+    try{
+      const r=await fetch(API+'/api/slots',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({user_id:userId,bet:totalBet,bet_line:betLine,lines:numLines})});
+      const d=await r.json();
+      if(!d.error && d.balance!=null) document.getElementById('bal').textContent=Number(d.balance).toFixed(2);
+    }catch(e){}
+  } else { fetchBal(); }
+  document.getElementById('fsinfo').textContent=freeSpins>0?('FS: '+freeSpins+(fsMult>1?' x'+fsMult:'')):'';
+  document.getElementById('fsBtn').style.display=freeSpins>0?'block':'none';
+  document.getElementById('go').style.display=freeSpins>0?'none':'block';
+  busy=false;
+  document.getElementById('go').disabled=false;
+  document.getElementById('fsBtn').disabled=false;
+}
+userId=getId();
+if(window.Telegram&&window.Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
+buildTabs(); setGame('classic'); syncDemo(); updTotal();
+if(userId) fetchBal();
+const th=new URLSearchParams(location.search).get('theme');
+if(th&&GAMES[th]) setGame(th);
+</script>
 </body>
 </html>
