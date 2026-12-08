@@ -15,17 +15,15 @@ body{background:radial-gradient(circle at center,#1a1a1a 0%,#000 100%);color:#ff
 .wheel-container{position:relative;width:320px;height:320px;margin-top:90px;margin-bottom:20px}
 #wheelCanvas{width:100%;height:100%;border-radius:50%;box-shadow:0 0 30px rgba(255,204,0,.3),inset 0 0 20px rgba(0,0,0,.8);border:8px solid #333;transition:transform 4.2s cubic-bezier(.15,.7,.1,1)}
 .pointer{position:absolute;top:-15px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:30px solid #ffcc00;z-index:5;filter:drop-shadow(0 0 10px #ffcc00)}
-.spin-btn{background:linear-gradient(180deg,#ffcc00 0%,#ff8800 100%);color:#000;border:none;padding:15px 50px;font-size:24px;font-weight:900;border-radius:50px;cursor:pointer;text-transform:uppercase;box-shadow:0 5px 0 #aa5500,0 10px 20px rgba(0,0,0,.5);transition:all .1s;font-family:Montserrat,sans-serif;margin-top:10px}
-.spin-btn:active{transform:translateY(5px);box-shadow:0 0 0 #aa5500,0 5px 10px rgba(0,0,0,.5)}
-.spin-btn:disabled{background:#555;color:#888;box-shadow:0 5px 0 #333;cursor:not-allowed;transform:translateY(5px)}
+.spin-btn{background:linear-gradient(180deg,#ffcc00 0%,#ff8800 100%);color:#000;border:none;padding:15px 50px;font-size:24px;font-weight:900;border-radius:50px;cursor:pointer;text-transform:uppercase;box-shadow:0 5px 0 #aa5500,0 10px 20px rgba(0,0,0,.5);font-family:Montserrat,sans-serif;margin-top:10px}
+.spin-btn:disabled{background:#555;color:#888;box-shadow:0 5px 0 #333;cursor:not-allowed}
 .info{font-size:12px;color:#aaa;margin-top:15px;max-width:300px}
 #winModal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.9);display:none;justify-content:center;align-items:center;z-index:100}
-.win-box{background:#1a1a1a;border:3px solid #ffcc00;padding:30px;border-radius:20px;text-align:center;box-shadow:0 0 50px rgba(255,204,0,.5);animation:pop .4s cubic-bezier(.175,.885,.32,1.275)}
-@keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+.win-box{background:#1a1a1a;border:3px solid #ffcc00;padding:30px;border-radius:20px;text-align:center}
 .win-icon{font-size:60px;margin-bottom:10px}
 .win-amount{font-size:36px;color:#00ff00;font-weight:900;margin-bottom:10px}
 .win-sub{font-size:14px;color:#ffcc00;margin-bottom:20px}
-.close-modal-btn{background:#ffcc00;color:#000;border:none;padding:10px 30px;border-radius:10px;font-size:16px;font-weight:900;cursor:pointer;font-family:Montserrat,sans-serif}
+.close-modal-btn{background:#ffcc00;color:#000;border:none;padding:10px 30px;border-radius:10px;font-size:16px;font-weight:900;cursor:pointer}
 #loader{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:2000;justify-content:center;align-items:center;color:#ffcc00;font-weight:bold;font-size:18px;flex-direction:column;gap:12px}
 .spinner{width:40px;height:40px;border:3px solid rgba(255,204,0,.2);border-top-color:#ffcc00;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -46,20 +44,20 @@ body{background:radial-gradient(circle at center,#1a1a1a 0%,#000 100%);color:#ff
 </div>
 
 <button class="spin-btn" id="spinBtn" onclick="spinWheel()">Крутить</button>
-<div class="info">Бесплатный спин раз в 24 часа.<br>Выигрыш на бонусный баланс (вейджер ×3)</div>
+<div class="info">Бесплатный спин. Выигрыш на основной баланс.</div>
 
 <div id="winModal">
   <div class="win-box">
     <div class="win-icon" id="winIcon">🎉</div>
     <div class="win-amount" id="winAmount">+0.00 USDT</div>
-    <div class="win-sub" id="winText">Зачислено на бонусный баланс!</div>
+    <div class="win-sub" id="winText">Зачислено!</div>
     <button class="close-modal-btn" onclick="closeWinModal()">Забрать</button>
   </div>
 </div>
 
 <div id="loader">
   <div class="spinner"></div>
-  <div>Крутим...</div>
+  <div id="loaderText">Крутим...</div>
 </div>
 
 <script>
@@ -80,39 +78,27 @@ const SEGMENTS = [
 ];
 
 function getUserId() {
-  const tg = window.Telegram?.WebApp;
+  const tg = window.Telegram && window.Telegram.WebApp;
   if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) return String(tg.initDataUnsafe.user.id);
   const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.has('id')) return urlParams.get('id');
-  return localStorage.getItem('tg_user_id') || null;
+  if (urlParams.has("id")) return urlParams.get("id");
+  return localStorage.getItem("tg_user_id") || null;
 }
 
 async function fetchBalance() {
   if (!userId) return;
   try {
-    // Сначала пробуем GET
-    let res = await fetch(API_URL + '/api/balance?user_id=' + userId);
-    let data = await res.json();
-    if (data.error || (data.balance === undefined && data.real === undefined)) {
-      // Пробуем POST
-      res = await fetch(API_URL + '/api/balance', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id: userId })
-      });
-      data = await res.json();
-    }
-    const real = parseFloat(data.real ?? data.balance ?? 0);
-    const bonus = parseFloat(data.bonus ?? data.bonus_balance ?? 0);
-    document.getElementById('balance-display').innerText = real.toFixed(2);
-    document.getElementById('bonus-display').innerText = bonus.toFixed(2);
-  } catch (e) {
-    console.log("Ошибка баланса", e);
-  }
+    const res = await fetch(API_URL + "/api/balance?user_id=" + encodeURIComponent(userId));
+    const data = await res.json();
+    const real = parseFloat(data.real != null ? data.real : (data.balance != null ? data.balance : 0));
+    const bonus = parseFloat(data.bonus != null ? data.bonus : 0);
+    document.getElementById("balance-display").innerText = real.toFixed(2);
+    document.getElementById("bonus-display").innerText = bonus.toFixed(2);
+  } catch (e) {}
 }
 
-const canvas = document.getElementById('wheelCanvas');
-const ctx = canvas.getContext('2d');
+const canvas = document.getElementById("wheelCanvas");
+const ctx = canvas.getContext("2d");
 const numSegments = SEGMENTS.length;
 const arcSize = (2 * Math.PI) / numSegments;
 const centerX = canvas.width / 2;
@@ -154,83 +140,122 @@ function drawWheel() {
   ctx.fillText("🍞", centerX, centerY);
 }
 
+async function callWheelApi() {
+  const ctrl = new AbortController();
+  const to = setTimeout(function () { ctrl.abort(); }, 45000);
+  try {
+    const res = await fetch(API_URL + "/api/wheel/spin?user_id=" + encodeURIComponent(userId), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: userId }),
+      signal: ctrl.signal
+    });
+    const text = await res.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      throw new Error("Сервер вернул не JSON (HTTP " + res.status + "). Render мог спать — нажми ещё раз.");
+    }
+    if (!res.ok) {
+      throw new Error(data.error || ("HTTP " + res.status));
+    }
+    return data;
+  } finally {
+    clearTimeout(to);
+  }
+}
+
 async function spinWheel() {
   if (isSpinning) return;
   if (!userId) {
-    alert("Нет ID пользователя. Войдите заново.");
+    alert("Нет ID. Зайди с главной страницы.");
     return;
   }
 
   isSpinning = true;
-  document.getElementById('spinBtn').disabled = true;
-  document.getElementById('loader').style.display = 'flex';
+  document.getElementById("spinBtn").disabled = true;
+  document.getElementById("loader").style.display = "flex";
+  document.getElementById("loaderText").textContent = "Крутим... (до 45 сек, если сервер спит)";
 
   try {
-    // Главное исправление: отправляем user_id и в query, и в JSON-теле
-    const res = await fetch(API_URL + '/api/wheel/spin?user_id=' + encodeURIComponent(userId), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ user_id: userId })
-    });
+    let data = null;
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        document.getElementById("loaderText").textContent = "Попытка " + attempt + "/2...";
+        data = await callWheelApi();
+        break;
+      } catch (e) {
+        lastErr = e;
+        if (attempt === 1) {
+          await new Promise(function (r) { setTimeout(r, 1500); });
+        }
+      }
+    }
 
-    const data = await res.json();
-    document.getElementById('loader').style.display = 'none';
+    document.getElementById("loader").style.display = "none";
+
+    if (!data) {
+      alert("Ошибка колеса:\n" + (lastErr && lastErr.message ? lastErr.message : "нет ответа"));
+      isSpinning = false;
+      document.getElementById("spinBtn").disabled = false;
+      return;
+    }
 
     if (data.error) {
       alert(data.error);
       isSpinning = false;
-      document.getElementById('spinBtn').disabled = false;
+      document.getElementById("spinBtn").disabled = false;
       return;
     }
 
-    const winIndex = data.win_segment ?? 0;
+    const winIndex = data.win_segment != null ? data.win_segment : 0;
     const targetAngle = 360 - (winIndex * (360 / numSegments)) - (360 / numSegments / 2);
     const totalRotation = (5 * 360) + targetAngle;
     currentRotation += totalRotation;
-    canvas.style.transform = `rotate(${currentRotation}deg)`;
+    canvas.style.transform = "rotate(" + currentRotation + "deg)";
 
-    setTimeout(() => {
+    setTimeout(function () {
       fetchBalance();
       showWinModal(data.win_amount || 0);
       isSpinning = false;
-      document.getElementById('spinBtn').disabled = false;
+      document.getElementById("spinBtn").disabled = false;
     }, 4300);
 
   } catch (e) {
-    document.getElementById('loader').style.display = 'none';
-    console.error(e);
-    alert("Ошибка сервера. Попробуйте позже.\n" + (e.message || ""));
+    document.getElementById("loader").style.display = "none";
+    alert("Ошибка колеса:\n" + (e.message || e));
     isSpinning = false;
-    document.getElementById('spinBtn').disabled = false;
+    document.getElementById("spinBtn").disabled = false;
   }
 }
 
 function showWinModal(amount) {
-  const modal = document.getElementById('winModal');
-  const icon = document.getElementById('winIcon');
-  const text = document.getElementById('winAmount');
-  const desc = document.getElementById('winText');
+  const modal = document.getElementById("winModal");
+  const icon = document.getElementById("winIcon");
+  const text = document.getElementById("winAmount");
+  const desc = document.getElementById("winText");
   if (amount > 0) {
     icon.innerText = amount >= 1 ? "💎" : "🎉";
-    text.innerText = `+${Number(amount).toFixed(2)} USDT`;
+    text.innerText = "+" + Number(amount).toFixed(2) + " USDT";
     text.style.color = "#00ff00";
-    desc.innerText = "Зачислено на БОНУСНЫЙ баланс (вейджер x3)!";
+    desc.innerText = "Зачислено на основной баланс!";
   } else {
     icon.innerText = "😢";
     text.innerText = "0.00 USDT";
     text.style.color = "#ff4444";
     desc.innerText = "Повезёт в следующий раз!";
   }
-  modal.style.display = 'flex';
+  modal.style.display = "flex";
 }
 
 function closeWinModal() {
-  document.getElementById('winModal').style.display = 'none';
+  document.getElementById("winModal").style.display = "none";
 }
 
-// Старт
 userId = getUserId();
-if (window.Telegram?.WebApp) {
+if (window.Telegram && window.Telegram.WebApp) {
   Telegram.WebApp.ready();
   Telegram.WebApp.expand();
 }
@@ -238,8 +263,8 @@ drawWheel();
 if (userId) {
   fetchBalance();
 } else {
-  document.getElementById('balance-display').innerText = "Нет ID";
-  document.getElementById('spinBtn').disabled = true;
+  document.getElementById("balance-display").innerText = "Нет ID";
+  document.getElementById("spinBtn").disabled = true;
 }
 </script>
 </body>
