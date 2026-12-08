@@ -527,21 +527,41 @@ def api_withdraw():
         pass
     return jsonify({"success": True, "method": "xrocket", "balance": run_async(get_balance(user_id))})
 
-@app.route("/api/wheel/spin", methods=["POST", "OPTIONS"])
+@app.route("/api/wheel/spin", methods=["GET", "POST", "OPTIONS"])
 def api_wheel():
     if request.method == "OPTIONS":
         return ("", 200)
-    data = request.json or {}
-    user_id = data.get("user_id") or request.args.get("user_id")
+    user_id = request.args.get("user_id")
+    if request.method == "POST":
+        data = request.json or {}
+        user_id = data.get("user_id") or user_id
     if not user_id:
         return jsonify({"error": "No user ID"}), 400
-    win_index = random.choices(list(range(8)), weights=[30, 25, 20, 15, 5, 3, 1, 1], k=1)[0]
-    payouts = [0.0, 0.01, 0.05, 0.10, 0.0, 0.50, 0.0, 1.00]
-    win_amount = payouts[win_index]
-    if win_amount > 0:
-        run_async(update_balance(user_id, win_amount))
-    return jsonify({"success": True, "win_segment": win_index, "win_amount": win_amount, "balance": run_async(get_balance(user_id))})
-
+    try:
+        run_async(init_db())
+        weights = [30, 25, 20, 15, 5, 3, 1, 1]
+        win_index = random.choices(list(range(8)), weights=weights, k=1)[0]
+        payouts = [0.0, 0.01, 0.05, 0.10, 0.0, 0.50, 0.0, 1.00]
+        win_amount = payouts[win_index]
+        if win_amount > 0:
+            run_async(update_balance(user_id, win_amount))
+            try:
+                run_async(log_tx(user_id, "win", win_amount, "web_wheel"))
+            except Exception:
+                pass
+        bal = 0.0
+        try:
+            bal = run_async(get_balance(user_id))
+        except Exception:
+            pass
+        return jsonify({
+            "success": True,
+            "win_segment": win_index,
+            "win_amount": win_amount,
+            "balance": bal,
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 @app.route("/api/roulette", methods=["POST", "OPTIONS"])
 def api_roulette():
     if request.method == "OPTIONS":
