@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BREAD | Limbo</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@600;800&family=Orbitron:wght@700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#07070f;color:#fff;font-family:Inter,sans-serif;min-height:100vh;padding:14px;max-width:420px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.back{background:rgba(255,255,255,.08);border:none;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700}
+.bal{font-weight:800;color:#f5c518}
+.card{background:linear-gradient(180deg,rgba(40,20,60,.95),rgba(15,15,25,.95));border:1px solid rgba(180,100,255,.25);border-radius:20px;padding:18px}
+.big{font-family:Orbitron,sans-serif;font-size:48px;font-weight:900;text-align:center;color:#c9a0ff;min-height:60px}
+.sub{text-align:center;color:#8b8ba0;font-size:12px;margin:4px 0 12px}
+label{font-size:11px;color:#8b8ba0;display:block;margin:8px 0 4px}
+input{width:100%;background:#111;border:1px solid #333;border-radius:12px;padding:12px;color:#fff;font-size:16px;text-align:center;font-weight:700}
+.go{width:100%;margin-top:12px;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;font-weight:900;font-size:16px}
+.go:disabled{opacity:.5}
+#res{text-align:center;margin-top:12px;font-weight:800;min-height:24px}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="back" onclick="location.href='index.html'">← Назад</button>
+  <div class="bal">💰 <span id="bal">0.00</span></div>
+</div>
+<div class="card">
+  <div class="big" id="crash">x?—</div>
+  <div class="sub">Limbo · угадай множитель</div>
+  <label>Цель (множитель)</label>
+  <input type="number" id="target" value="2" step="0.1" min="1.01">
+  <label>Ставка USDT</label>
+  <input type="number" id="bet" value="0.10" step="0.05" min="0.05">
+  <button class="go" id="go" onclick="play()">ИГРАТЬ</button>
+  <div id="res"></div>
+</div>
+<script>
+const API='https://bread-casino-14.onrender.com';
+let userId=null;
+function getId(){
+  if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user){
+    return String(window.Telegram.WebApp.initDataUnsafe.user.id);
+  }
+  return localStorage.getItem('tg_user_id');
+}
+async function fetchBal(){
+  if(!userId) return;
+  try{
+    const r=await fetch(API+'/api/balance?user_id='+userId);
+    const d=await r.json();
+    document.getElementById('bal').textContent=(d.balance||d.real||0).toFixed(2);
+  }catch(e){}
+}
+async function play(){
+  if(!userId) return alert('Войдите с главной');
+  const bet=+document.getElementById('bet').value;
+  const target=+document.getElementById('target').value;
+  if(bet<0.05) return alert('Мин. 0.05');
+  if(target<1.01) return alert('Мин. x1.01');
+  const btn=document.getElementById('go');
+  btn.disabled=true;
+  try{
+    const r=await fetch(API+'/api/limbo',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user_id:userId, bet:bet, target:target})
+    });
+    const d=await r.json();
+    if(d.error){ alert(d.error); btn.disabled=false; return; }
+    document.getElementById('crash').textContent='x'+d.crash;
+    document.getElementById('res').textContent=d.won?('🎉 +'+Number(d.payout).toFixed(4)):('💥 Crash x'+d.crash);
+    document.getElementById('res').style.color=d.won?'#00e676':'#ff5252';
+    if(d.balance!=null) document.getElementById('bal').textContent=Number(d.balance).toFixed(2);
+  }catch(e){ alert('Ошибка сети'); }
+  btn.disabled=false;
+}
+userId=getId();
+if(window.Telegram&&window.Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
+if(userId) fetchBal();
+</script>
+</body>
+</html>
