@@ -408,7 +408,7 @@ def manual_deposit():
         "rate": rate,
         "message": "Заявка принята. После проверки админом баланс пополнится.",
     })
-    @app.route("/api/payment_claim", methods=["POST", "OPTIONS"])
+@app.route("/api/payment_claim", methods=["POST", "OPTIONS"])
 def payment_claim():
     if request.method == "OPTIONS":
         return ("", 200)
