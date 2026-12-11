@@ -371,6 +371,14 @@ body::before {
 .nav .ico {
   font-size: 20px;
 }
+.support-bar{display:flex;gap:8px;margin:0 0 12px}
+.support-bar a,.support-bar button{flex:1;text-align:center;padding:12px;border-radius:12px;font-weight:700;font-size:13px;text-decoration:none;border:none;cursor:pointer;color:#fff;font-family:inherit}
+.sup-tg{background:linear-gradient(135deg,#2aabee,#1e96d1)}
+.sup-adm{background:rgba(245,197,24,.12);color:#f5c518;border:1px solid rgba(245,197,24,.35)}
+.search-wrap{margin:0 0 14px}
+.search-wrap input{width:100%;padding:14px;border-radius:14px;border:1px solid #333;background:#111;color:#fff;font-size:14px;outline:none;font-family:inherit}
+.search-wrap input:focus{border-color:#f5c518}
+.gcard.hide{display:none!important}
 .modal-bg {
   display: none;
   position: fixed;
@@ -635,6 +643,13 @@ body::before {
   </div>
 </section>
 <main class="main" id="main">
+    <div class="support-bar">
+    <a class="sup-tg" href="https://t.me/Gooo_akkl" target="_blank" rel="noopener">💬 Поддержка</a>
+    <button type="button" class="sup-adm" onclick="openAdminGate()">🛡 Админ</button>
+  </div>
+  <div class="search-wrap">
+    <input type="search" id="gameSearch" placeholder="🔍 Поиск игр…" oninput="filterGames()">
+  </div>
   <div class="token">
     <div class="ico">🪙</div>
     <div style="flex:1;min-width:0">
