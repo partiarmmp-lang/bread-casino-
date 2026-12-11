@@ -1018,6 +1018,23 @@ function exchangeFS() {
   document.getElementById('coinBal').textContent = getClickerCoins();
   alert('Фриспин +1, всего ' + fs);
 }
+function filterGames(){
+  var q=(document.getElementById('gameSearch').value||'').toLowerCase().trim();
+  document.querySelectorAll('.gcard[data-name]').forEach(function(el){
+    var n=(el.getAttribute('data-name')||'').toLowerCase();
+    el.classList.toggle('hide',q&&n.indexOf(q)<0);
+  });
+}
+function openAdminGate(){
+  var p=prompt('Пароль админа:');
+  if(p==='6916'){sessionStorage.setItem('bread_admin','1');location.href='admin.html';}
+  else if(p!==null)alert('Неверный пароль');
+}
+function openSupport(){
+  var url='https://t.me/Gooo_akkl';
+  try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openTelegramLink){Telegram.WebApp.openTelegramLink(url);return;}}catch(e){}
+  window.open(url,'_blank');
+}
 async function init() {
   var tg = window.Telegram && window.Telegram.WebApp;
   if (tg) {
