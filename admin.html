@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BREAD Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#0a0a12;color:#fff;padding:16px;max-width:480px;margin:0 auto;padding-bottom:40px}
+h1{color:#f5c518;font-size:20px;margin-bottom:6px}
+.sub{color:#888;font-size:12px;margin-bottom:14px}
+.card{background:#141422;border:1px solid #2a2a3a;border-radius:16px;padding:16px;margin-bottom:12px}
+.card h3{font-size:14px;margin-bottom:10px;color:#f5c518}
+label{font-size:11px;color:#888;display:block;margin:8px 0 4px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0c0c14;color:#fff;font-size:15px}
+button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:800;margin-top:8px;cursor:pointer;font-size:14px}
+.pri{background:#f5c518;color:#000}
+.ok{background:#00c853;color:#fff}
+.bad{background:#b71c1c;color:#fff}
+.sec{background:#1a1a28;color:#fff;border:1px solid #333}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bal{font-size:28px;color:#f5c518;font-weight:900;margin:6px 0 10px}
+.item{font-size:12px;border-bottom:1px solid #222;padding:10px 0}
+.muted{color:#888;font-size:11px}
+#gate{max-width:360px;margin:60px auto;text-align:center}
+#panel{display:none}
+.err{color:#ff5252;font-size:12px;margin-top:8px;min-height:16px}
+</style>
+</head>
+<body>
+<div id="gate">
+  <h1>🛡 BREAD Admin</h1>
+  <p class="sub">Вход только для администратора</p>
+  <div class="card">
+    <label>Пароль</label>
+    <input type="password" id="pass" placeholder="Пароль" inputmode="numeric">
+    <button class="pri" onclick="tryLogin()">Войти</button>
+    <div class="err" id="gateErr"></div>
+  </div>
+  <button class="sec" style="margin-top:12px" onclick="location.href='index.html'">← На сайт</button>
+</div>
+
+<div id="panel">
+  <h1>🛡 Admin panel</h1>
+  <p class="sub">Игроки · начисление · заявки</p>
+
+  <div class="card">
+    <h3>Игрок</h3>
+    <label>Telegram user_id</label>
+    <input id="uid" placeholder="123456789" inputmode="numeric">
+    <button class="pri" onclick="loadUser()">Найти</button>
+    <div id="userBox" style="display:none">
+      <div class="muted">Баланс USDT</div>
+      <div class="bal" id="ubal">0.00</div>
+      <label>Начислить сумму</label>
+      <input id="amt" type="number" step="0.01" min="0.01" value="1">
+      <label>Комментарий</label>
+      <input id="note" placeholder="ручная проверка / бонус">
+      <button class="ok" onclick="credit()">✅ Начислить на баланс</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📨 Заявки на проверку</h3>
+    <button class="sec" onclick="loadClaims()">Обновить список</button>
+    <div id="claims" class="muted" style="margin-top:8px">—</div>
+  </div>
+
+  <div class="card">
+    <button class="sec" onclick="logout()">Выйти</button>
+    <button class="sec" onclick="location.href='index.html'">← На сайт</button>
+  </div>
+</div>
+
+<script>
+const API = 'https://bread-casino-14.onrender.com';
+const ADMIN_PASS = '6916';
+const ADMIN_KEY = '6916';
+
+function tryLogin() {
+  var p = document.getElementById('pass').value;
+  if (p === ADMIN_PASS) {
+    sessionStorage.setItem('bread_admin', '1');
+    showPanel();
+  } else {
+    document.getElementById('gateErr').textContent = 'Неверный пароль';
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('bread_admin');
+  location.reload();
+}
+
+function showPanel() {
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('panel').style.display = 'block';
+  loadClaims();
+}
+
+async function api(path, method, body) {
+  method = method || 'GET';
+  var opt = {
+    method: method,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Admin-Key': ADMIN_KEY
+    }
+  };
+  if (body) opt.body = JSON.stringify(body);
+  var r = await fetch(API + path, opt);
+  var d = {};
+  try { d = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+  return d;
+}
+
+async function loadUser() {
+  var id = document.getElementById('uid').value.trim();
+  if (!/^\d+$/.test(id)) return alert('Введите user_id');
+  try {
+    var d = await api('/api/admin/user?user_id=' + encodeURIComponent(id) + '&key=' + encodeURIComponent(ADMIN_KEY));
+    document.getElementById('userBox').style.display = 'block';
+    document.getElementById('ubal').textContent = Number(d.balance != null ? d.balance : 0).toFixed(2);
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+async function credit() {
+  var id = document.getElementById('uid').value.trim();
+  var amount = parseFloat(document.getElementById('amt').value);
+  var note = document.getElementById('note').value.trim() || 'manual';
+  if (!id || !amount || amount <= 0) return alert('ID и сумма');
+  if (!confirm('Начислить ' + amount + ' USDT игроку ' + id + '?')) return;
+  try {
+    var d = await api('/api/admin/credit', 'POST', {
+      user_id: id,
+      amount: amount,
+      note: note,
+      key: ADMIN_KEY
+    });
+    document.getElementById('ubal').textContent = Number(d.balance != null ? d.balance : 0).toFixed(2);
+    alert('Начислено. Баланс: ' + d.balance);
+    loadClaims();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+async function loadClaims() {
+  var box = document.getElementById('claims');
+  box.textContent = 'Загрузка...';
+  try {
+    var d = await api('/api/admin/claims?key=' + encodeURIComponent(ADMIN_KEY));
+    var list = d.claims || d.items || [];
+    if (!list.length) {
+      box.innerHTML = '<p class="muted">Заявок нет</p>';
+      return;
+    }
+    box.innerHTML = list.map(function (c) {
+      var cid = c.id || c.claim_id || '';
+      var st = c.status || '';
+      var pending = (st === 'pending' || st === 'pending_admin' || st === 'waiting');
+      return '<div class="item">' +
+        '<b>#' + cid + '</b> · user ' + (c.user_id || '') + '<br>' +
+        (c.amount != null ? c.amount + ' USDT' : '') + ' · ' + st + '<br>' +
+        '<span class="muted">' + (c.invoice_id || c.txid || c.note || '') + '</span>' +
+        (pending
+          ? '<div class="row" style="margin-top:6px">' +
+            '<button class="ok" onclick="approve(\'' + cid + '\',\'' + (c.user_id || '') + '\',' + Number(c.amount || 0) + ')">Одобрить</button>' +
+            '<button class="bad" onclick="reject(\'' + cid + '\')">Отклонить</button></div>'
+          : '') +
+        '</div>';
+    }).join('');
+  } catch (e) {
+    box.innerHTML = '<p class="muted">' + e.message + '</p>';
+  }
+}
+
+async function approve(claimId, userId, amount) {
+  try {
+    await api('/api/admin/approve', 'POST', {
+      claim_id: claimId,
+      user_id: String(userId),
+      amount: amount,
+      key: ADMIN_KEY
+    });
+    alert('Одобрено, баланс начислен');
+    loadClaims();
+    if (document.getElementById('uid').value.trim() === String(userId)) loadUser();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+async function reject(claimId) {
+  try {
+    await api('/api/admin/reject', 'POST', { claim_id: claimId, key: ADMIN_KEY });
+    alert('Отклонено');
+    loadClaims();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+if (sessionStorage.getItem('bread_admin') === '1') showPanel();
+document.getElementById('pass').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') tryLogin();
+});
+</script>
+</body>
+</html>
