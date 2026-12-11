@@ -1366,7 +1366,7 @@ async function sendClaim() {
   if (btn) btn.disabled = true;
   document.getElementById('status').textContent = 'Отправка...';
   try {
-    var res = await api('/api/payment_claim', 'POST', { invoice_id: invId, amount: amount }, 35000);
+    var res = await api('/api/payment_claim', 'POST', { invoice_id: invId, amount: amount }, 90000);
     addHist({ type: 'claim', invoice_id: invId, claim_id: res.claim_id, amount: amount, status: 'pending_admin' });
     document.getElementById('status').textContent = 'Заявка #' + (res.claim_id || '');
     alert('Отправлено админу');
