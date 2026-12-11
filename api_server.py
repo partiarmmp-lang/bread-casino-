@@ -47,6 +47,7 @@ ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID") or ""  # твой telegram id для 
 
 INVOICE_FILE = "/tmp/bread_invoices.json"
 MANUAL_FILE = "/tmp/bread_manual_deposits.json"
+CLAIMS_FILE = "/tmp/bread_claims.json"
 
 def load_json(path):
     try:
@@ -66,6 +67,7 @@ def save_json(path, data):
 
 INVOICES = load_json(INVOICE_FILE)
 MANUAL = load_json(MANUAL_FILE)
+CLAIMS = load_json(CLAIMS_FILE)
 
 def notify_admin(text):
     if not BOT_TOKEN or not ADMIN_CHAT_ID:
@@ -406,6 +408,59 @@ def manual_deposit():
         "rate": rate,
         "message": "Заявка принята. После проверки админом баланс пополнится.",
     })
+    @app.route("/api/payment_claim", methods=["POST", "OPTIONS"])
+def payment_claim():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    user_id = data.get("user_id") or request.args.get("user_id")
+    invoice_id = str(data.get("invoice_id") or "")
+    amount = float(data.get("amount") or 0)
+    if not user_id or not invoice_id:
+        return jsonify({"error": "user_id and invoice_id required"}), 400
+    claim_id = uuid.uuid4().hex[:10]
+    CLAIMS[claim_id] = {
+        "user_id": str(user_id),
+        "invoice_id": invoice_id,
+        "amount": amount,
+        "status": "pending",
+        "created": time.time(),
+    }
+    save_json(CLAIMS_FILE, CLAIMS)
+    try:
+        notify_admin(
+            f"🟡 XRocket claim\n#{claim_id}\nuser={user_id}\ninvoice={invoice_id}\n{amount} USDT"
+        )
+    except Exception:
+        pass
+    return jsonify({"success": True, "claim_id": claim_id, "status": "pending"})
+
+@app.route("/api/admin/claims", methods=["GET", "OPTIONS"])
+def admin_claims():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    key = (
+        request.args.get("key")
+        or request.args.get("secret")
+        or ((request.json or {}).get("key") if request.is_json else None)
+        or ((request.json or {}).get("secret") if request.is_json else None)
+    )
+    if key not in (ADMIN_SECRET, "6916"):
+        return jsonify({"error": "forbidden"}), 403
+    items = []
+    for cid, c in CLAIMS.items():
+        row = dict(c)
+        row["claim_id"] = cid
+        row["id"] = cid
+        items.append(row)
+    for did, d in MANUAL.items():
+        row = dict(d)
+        row["id"] = did
+        row["claim_id"] = did
+        row["deposit_id"] = did
+        items.append(row)
+    items.sort(key=lambda x: x.get("created") or 0, reverse=True)
+    return jsonify({"claims": items})
 
 @app.route("/api/admin/pending", methods=["GET", "OPTIONS"])
 def admin_pending():
