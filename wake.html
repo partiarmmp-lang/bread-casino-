@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BREAD CASINO — запуск</title>
+  <style>
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: system-ui, sans-serif; background: #0a0a12; color: #fff; text-align: center;
+      padding: 24px; box-sizing: border-box;
+    }
+    .box { max-width: 360px; }
+    h1 { font-size: 1.3rem; margin: 0 0 12px; }
+    p { opacity: 0.85; line-height: 1.45; margin: 0 0 16px; }
+    .spin {
+      width: 36px; height: 36px; margin: 0 auto 16px;
+      border: 3px solid #333; border-top-color: #f5c518; border-radius: 50%;
+      animation: r 0.8s linear infinite;
+    }
+    @keyframes r { to { transform: rotate(360deg); } }
+    button {
+      background: #f5c518; color: #111; border: 0; padding: 12px 20px; border-radius: 12px;
+      font-weight: 700; font-size: 15px; cursor: pointer; width: 100%;
+    }
+    a { color: #f5c518; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="spin" id="spin"></div>
+    <h1>BREAD CASINO</h1>
+    <p id="msg">Будим сервер… Подожди 30–90 секунд. Потом откроется казино.</p>
+    <button type="button" id="btn" style="display:none" onclick="goSite()">Открыть казино сейчас</button>
+  </div>
+  <script>
+    var API = 'https://bread-casino-14.onrender.com';
+    var SITE = 'https://partiarmmp-lang.github.io/bread-casino-/index.html';
+    var msg = document.getElementById('msg');
+    var btn = document.getElementById('btn');
+    var spin = document.getElementById('spin');
+    var done = false;
+
+    function goSite() {
+      location.href = SITE;
+    }
+
+    function ok(text) {
+      if (done) return;
+      done = true;
+      spin.style.display = 'none';
+      msg.textContent = text;
+      btn.style.display = 'block';
+      setTimeout(goSite, 1200);
+    }
+
+    function fail() {
+      spin.style.display = 'none';
+      msg.innerHTML = 'Сервер долго не отвечает. Можно открыть казино — если API ещё спит, подожди минуту и обнови страницу казино.<br><br><a href="' + API + '/" target="_blank" rel="noopener">Открыть сервер вручную</a>';
+      btn.style.display = 'block';
+    }
+
+    // Будим API
+    fetch(API + '/', { mode: 'cors', cache: 'no-store' })
+      .then(function (r) { return r.text().then(function () { return r.ok; }); })
+      .then(function (okResp) {
+        if (okResp) ok('Сервер ответил. Открываем казино…');
+        else ok('Сервер отозвался. Открываем…');
+      })
+      .catch(function () {
+        // Даже при ошибке CORS/таймауте сервер мог начать просыпаться
+        setTimeout(function () {
+          if (!done) {
+            msg.textContent = 'Всё ещё ждём сервер… Сейчас откроем казино.';
+            ok('Открываем казино…');
+          }
+        }, 8000);
+      });
+
+    // На всякий случай не держим вечно
+    setTimeout(function () {
+      if (!done) fail();
+    }, 95000);
+  </script>
+</body>
+</html>
