@@ -192,7 +192,7 @@ def create_xrocket_invoice(user_id, amount):
 def check_invoice_status(invoice_id):
     try:
         r = requests.get(
-            f"https://pay.xrocket.tg/tg-invoices/{invoice_id}",
+            "https://pay.xrocket.tg/tg-invoices/" + str(invoice_id),
             headers={"Rocket-Pay-Key": XROCKET_TOKEN, "Accept": "application/json"},
             timeout=12,
         )
@@ -207,13 +207,16 @@ def check_invoice_status(invoice_id):
                 paid = True
             if paid_amount > 0:
                 paid = True
-            return paid, f"legacy status={status}"
+            return paid, "legacy status=" + status
     except Exception:
         pass
     try:
         r = requests.get(
-            f"https://pay.api.xrocket.exchange/api/v1/invoices/{invoice_id}",
-            headers={"Authorization": f"Bearer {XROCKET_TOKEN}", "Accept": "application/json"},
+            "https://pay.api.xrocket.exchange/api/v1/invoices/" + str(invoice_id),
+            headers={
+                "Authorization": "Bearer " + str(XROCKET_TOKEN),
+                "Accept": "application/json",
+            },
             timeout=12,
         )
         if r.status_code < 400:
@@ -224,7 +227,7 @@ def check_invoice_status(invoice_id):
             paid = inv.get("paid") is True or status in ("paid", "completed", "success", "done")
             if isinstance(payments, list) and len(payments) > 0:
                 paid = True
-            return paid, f"new status={status}"
+            return paid, "new status=" + status
     except Exception as e:
         return False, str(e)
     return False, "not paid"
