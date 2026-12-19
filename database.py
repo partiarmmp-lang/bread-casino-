@@ -3,19 +3,29 @@ import os
 import secrets
 import string
 import datetime
+import asyncio
 
 DB_URL = os.environ.get(
     'DATABASE_URL', 
     'postgresql://postgres.nweygfqvmlwdmdnddxre:Dundel2009!.@aws-1-eu-west-3.pooler.supabase.com:5432/postgres'
 )
 
-_pool = None
+_pools = {}
 
 async def get_pool():
-    global _pool
-    if _pool is None:
-        _pool = await asyncpg.create_pool(DB_URL)
-    return _pool
+    loop = asyncio.get_running_loop()
+    key = id(loop)
+    pool = _pools.get(key)
+    if pool is not None and not getattr(pool, "_closed", False):
+        return pool
+    pool = await asyncpg.create_pool(
+        DB_URL,
+        min_size=1,
+        max_size=5,
+        command_timeout=60,
+    )
+    _pools[key] = pool
+    return pool
 
 def _uid(user_id):
     try:
