@@ -351,7 +351,8 @@ async def get_partner_percent(user_id, default=10.0):
         await db.execute("CREATE TABLE IF NOT EXISTS partner_percents (user_id BIGINT PRIMARY KEY, percent DOUBLE PRECISION NOT NULL)")
         row = await db.fetchrow("SELECT percent FROM partner_percents WHERE user_id = $1", _uid(user_id))
         return row['percent'] if row else default
-        async def add_luck_points(user_id, points: int):
+
+async def add_luck_points(user_id, points: int):
     pool = await get_pool()
     async with pool.acquire() as db:
         await db.execute("INSERT INTO users (user_id, balance) VALUES ($1, 0.0) ON CONFLICT DO NOTHING", _uid(user_id))
