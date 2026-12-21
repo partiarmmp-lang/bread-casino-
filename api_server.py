@@ -499,38 +499,54 @@ def admin_pending():
     return jsonify({"pending": pending})
 
 @app.route("/api/admin/credit", methods=["POST", "OPTIONS"])
+@app.route("/api/admin/approve", methods=["POST", "OPTIONS"])
 def admin_credit():
     if request.method == "OPTIONS":
         return ("", 200)
     data = request.json or {}
-    if data.get("secret") not in (ADMIN_SECRET, "6916"):
+    sec = data.get("secret") or data.get("key")
+    if sec not in (ADMIN_SECRET, "6916"):
         return jsonify({"error": "forbidden"}), 403
 
-    deposit_id = data.get("deposit_id")
+    deposit_id = str(data.get("deposit_id") or data.get("claim_id") or "")
     user_id = data.get("user_id")
     amount = data.get("amount")
 
     if deposit_id:
-        dep = MANUAL.get(str(deposit_id))
-        if not dep:
-            return jsonify({"error": "deposit not found"}), 404
-        if dep.get("status") == "credited":
-            return jsonify({"success": True, "msg": "already credited"})
-        if dep.get("status") == "rejected":
-            return jsonify({"error": "deposit was rejected"}), 400
-        user_id = dep["user_id"]
-        amount = float(dep["credit_usdt"])
-        try:
-            credit_user(user_id, amount, f"manual_{dep.get('method')}")
-            dep["status"] = "credited"
-            MANUAL[str(deposit_id)] = dep
-            save_json(MANUAL_FILE, MANUAL)
-            notify_admin(f"✅ Зачислено {amount} USDT юзеру {user_id} (заявка {deposit_id})")
-            return jsonify({"success": True, "user_id": user_id, "amount": amount, "balance": run_async(get_balance(user_id))})
-        except Exception as e:
-            return jsonify({"error": str(e)}), 500
+        dep = MANUAL.get(deposit_id)
+        if dep:
+            if dep.get("status") == "credited":
+                return jsonify({"success": True, "msg": "already credited"})
+            if dep.get("status") == "rejected":
+                return jsonify({"error": "deposit was rejected"}), 400
+            user_id = dep["user_id"]
+            amount = float(dep.get("credit_usdt") or dep.get("amount") or 0)
+            try:
+                credit_user(user_id, amount, "manual_" + str(dep.get("method") or "admin"))
+                dep["status"] = "credited"
+                MANUAL[deposit_id] = dep
+                save_json(MANUAL_FILE, MANUAL)
+                return jsonify({"success": True, "user_id": user_id, "amount": amount, "balance": run_async(get_balance(user_id))})
+            except Exception as e:
+                return jsonify({"error": str(e)}), 500
 
-    # Прямое зачисление без заявки
+        claim = CLAIMS.get(deposit_id)
+        if claim:
+            if claim.get("status") == "credited":
+                return jsonify({"success": True, "msg": "already credited"})
+            user_id = claim.get("user_id")
+            amount = float(claim.get("amount") or amount or 0)
+            try:
+                credit_user(user_id, amount, "claim_admin")
+                claim["status"] = "credited"
+                CLAIMS[deposit_id] = claim
+                save_json(CLAIMS_FILE, CLAIMS)
+                return jsonify({"success": True, "user_id": user_id, "amount": amount, "balance": run_async(get_balance(user_id))})
+            except Exception as e:
+                return jsonify({"error": str(e)}), 500
+
+        return jsonify({"error": "deposit not found"}), 404
+
     if not user_id or not amount:
         return jsonify({"error": "deposit_id or user_id+amount required"}), 400
     amount = float(amount)
@@ -545,17 +561,21 @@ def admin_reject():
     if request.method == "OPTIONS":
         return ("", 200)
     data = request.json or {}
-    if data.get("secret") not in (ADMIN_SECRET, "6916"):
+    sec = data.get("secret") or data.get("key")
+    if sec not in (ADMIN_SECRET, "6916"):
         return jsonify({"error": "forbidden"}), 403
-    deposit_id = str(data.get("deposit_id") or "")
-    dep = MANUAL.get(deposit_id)
-    if not dep:
+    deposit_id = str(data.get("deposit_id") or data.get("claim_id") or "")
+    if not deposit_id:
         return jsonify({"error": "not found"}), 404
-    dep["status"] = "rejected"
-    MANUAL[deposit_id] = dep
-    save_json(MANUAL_FILE, MANUAL)
-    notify_admin(f"❌ Отклонена заявка {deposit_id} user={dep.get('user_id')}")
-    return jsonify({"success": True})
+    if deposit_id in MANUAL:
+        MANUAL[deposit_id]["status"] = "rejected"
+        save_json(MANUAL_FILE, MANUAL)
+        return jsonify({"success": True})
+    if deposit_id in CLAIMS:
+        CLAIMS[deposit_id]["status"] = "rejected"
+        save_json(CLAIMS_FILE, CLAIMS)
+        return jsonify({"success": True})
+    return jsonify({"error": "not found"}), 404
 
 @app.route("/api/withdraw", methods=["POST", "OPTIONS"])
 def api_withdraw():
