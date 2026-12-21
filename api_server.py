@@ -102,10 +102,23 @@ def credit_user(user_id, amount, meta="deposit"):
 def _extract_pay_url(obj):
     if not isinstance(obj, dict):
         return None
-    for key in ("link", "url", "payUrl", "paymentUrl", "shareUrl", "invoiceUrl", "botInvoiceUrl"):
+    for key in (
+        "link", "url", "payUrl", "paymentUrl", "shareUrl",
+        "invoiceUrl", "botInvoiceUrl", "webLink", "miniAppLink",
+        "paymentLink", "tgLink",
+    ):
         val = obj.get(key)
         if isinstance(val, str) and val.startswith("http"):
             return val
+    links = obj.get("links")
+    if isinstance(links, dict):
+        for val in links.values():
+            if isinstance(val, str) and val.startswith("http"):
+                return val
+            if isinstance(val, dict):
+                found = _extract_pay_url(val)
+                if found:
+                    return found
     for v in obj.values():
         if isinstance(v, dict):
             found = _extract_pay_url(v)
@@ -117,6 +130,8 @@ def _extract_pay_url(obj):
                     found = _extract_pay_url(item)
                     if found:
                         return found
+                if isinstance(item, str) and item.startswith("http"):
+                    return item
     return None
 
 def create_xrocket_invoice(user_id, amount):
@@ -178,10 +193,19 @@ def create_xrocket_invoice(user_id, amount):
         if r.status_code < 400:
             inv = data.get("data") or data
             invoice_id = str(inv.get("id") or inv.get("invoiceId") or client_id)
-            pay_url = _extract_pay_url(inv) or _extract_pay_url(data)
+                        pay_url = _extract_pay_url(inv) or _extract_pay_url(data)
+            if not pay_url:
+                links = inv.get("links") if isinstance(inv, dict) else None
+                if isinstance(links, dict):
+                    for v in links.values():
+                        if isinstance(v, str) and v.startswith("http"):
+                            pay_url = v
+                            break
+            if not pay_url and invoice_id:
+                pay_url = "https://t.me/xrocket?start=inv_" + str(invoice_id)
             if pay_url:
                 return invoice_id, pay_url
-            errors.append(f"new no url: {str(data)[:160]}")
+            errors.append("new no url: " + str(data)[:200])
         else:
             errors.append(f"new {r.status_code}: {str(data)[:160]}")
     except Exception as e:
