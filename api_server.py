@@ -639,6 +639,7 @@ def api_wheel():
         data = request.json or {}
         user_id = data.get("user_id") or user_id
     if not user_id:
+        run_async(mark_wheel_spin(user_id))
         return jsonify({"error": "No user ID"}), 400
     try:
         run_async(init_db())
