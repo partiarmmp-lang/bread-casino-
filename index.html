@@ -830,6 +830,9 @@ body::before {
     </div>
     <div class="ref-box" id="refLink">—</div>
     <button type="button" class="mbtn pri" onclick="copyRef()">Скопировать реф-ссылку</button>
+    <button type="button" class="mbtn sec" onclick="createCheckUI()">Создать чек</button>
+    <button type="button" class="mbtn sec" onclick="createPromoUI()">Создать промокод</button>
+    <button type="button" class="mbtn sec" onclick="activatePromoUI()">Активировать промокод</button>
     <button type="button" class="mbtn sec" onclick="closeProfile()">Закрыть</button>
   </div>
 </div>
@@ -1077,9 +1080,27 @@ function showMain(id) {
   document.getElementById('balBox').style.display = 'block';
   document.getElementById('bottom').style.display = 'flex';
   document.getElementById('uid').textContent = id;
-  document.getElementById('refLink').textContent = 'https://t.me/' + BOT + '?start=ref_' + id;
+  document.getElementById('refLink').textContent =   document.getElementById('refLink').textContent = 'https://partiarmmp-lang.github.io/bread-casino-/index.html?ref=' + id;
   var lb = parseFloat(localStorage.getItem('local_bonus') || '0') || 0;
   if (lb) document.getElementById('balBonus').textContent = lb.toFixed(2);
+    try {
+    var q = new URLSearchParams(location.search);
+    var ref = q.get('ref');
+    if (ref && ref !== String(id)) {
+      api('/api/ref/bind', 'POST', { user_id: id, ref: ref }).catch(function () {});
+    }
+    var chk = q.get('check');
+    if (chk) {
+      api('/api/check/claim', 'POST', { user_id: id, code: chk }).then(function (d) {
+        if (d && d.success) {
+          alert('Чек +' + d.amount + ' USDT');
+          updateBal();
+        }
+      }).catch(function (e) {
+        alert(e.message || 'Чек');
+      });
+    }
+  } catch (e) {}
 }
 
 function loginId() {
@@ -1437,11 +1458,24 @@ function openHistory() {
   document.getElementById('histModal').style.display = 'flex';
 }
 
-function openProfile() {
+async function openProfile() {
   if (!uid()) return alert('Войдите');
   document.getElementById('uid').textContent = uid();
-  document.getElementById('refLink').textContent = 'https://t.me/' + BOT + '?start=ref_' + uid();
+  document.getElementById('refLink').textContent =
+    'https://partiarmmp-lang.github.io/bread-casino-/index.html?ref=' + uid();
   document.getElementById('profModal').style.display = 'flex';
+  try {
+    var d = await api('/api/ref/info?user_id=' + encodeURIComponent(uid()));
+    var box = document.getElementById('refStats');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'refStats';
+      box.style.cssText = 'margin:10px 0;color:#ccc;font-size:13px';
+      document.getElementById('refLink').parentNode.insertBefore(box, document.getElementById('refLink'));
+    }
+    box.innerHTML = 'Рефералов: <b>' + (d.referrals || 0) + '</b><br>Заработано: <b>' +
+      Number(d.earnings || 0).toFixed(2) + ' USDT</b>';
+  } catch (e) {}
 }
 
 function closeProfile() {
@@ -1458,6 +1492,40 @@ function copyRef() {
     });
   } else {
     prompt(':', t);
+  }
+}
+async function createCheckUI() {
+  var a = parseFloat(prompt('Сумма чека USDT (спишется с баланса):'));
+  if (!a || a < 0.1) return;
+  try {
+    var d = await api('/api/check/create', 'POST', { user_id: uid(), amount: a });
+    prompt('Ссылка на чек (отправь другу):', d.link);
+    updateBal();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+async function createPromoUI() {
+  var a = parseFloat(prompt('Сумма на 1 активацию USDT:'));
+  var u = parseInt(prompt('Сколько раз можно активировать (1-50):') || '1', 10);
+  if (!a || a < 0.1 || !u) return;
+  try {
+    var d = await api('/api/promo/create', 'POST', { user_id: uid(), amount: a, max_uses: u });
+    prompt('Промокод:', d.code);
+    updateBal();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+async function activatePromoUI() {
+  var c = prompt('Введите промокод:');
+  if (!c) return;
+  try {
+    var d = await api('/api/promo/activate', 'POST', { user_id: uid(), code: c });
+    alert('+' + d.amount + ' USDT');
+    updateBal();
+  } catch (e) {
+    alert(e.message);
   }
 }
 
