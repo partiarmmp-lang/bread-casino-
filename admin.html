@@ -138,7 +138,7 @@ async function credit() {
       user_id: id,
       amount: amount,
       note: note,
-      key: ADMIN_KEY
+      secret: ADMIN_KEY
     });
     document.getElementById('ubal').textContent = Number(d.balance != null ? d.balance : 0).toFixed(2);
     alert('Начислено. Баланс: ' + d.balance);
