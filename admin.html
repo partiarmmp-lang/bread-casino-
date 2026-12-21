@@ -180,11 +180,11 @@ async function loadClaims() {
 
 async function approve(claimId, userId, amount) {
   try {
-    await api('/api/admin/approve', 'POST', {
-      claim_id: claimId,
+    await api('/api/admin/credit', 'POST', {
+      deposit_id: String(claimId),
       user_id: String(userId),
       amount: amount,
-      key: ADMIN_KEY
+      secret: ADMIN_KEY
     });
     alert('Одобрено, баланс начислен');
     loadClaims();
@@ -196,7 +196,10 @@ async function approve(claimId, userId, amount) {
 
 async function reject(claimId) {
   try {
-    await api('/api/admin/reject', 'POST', { claim_id: claimId, key: ADMIN_KEY });
+    await api('/api/admin/reject', 'POST', {
+      deposit_id: String(claimId),
+      secret: ADMIN_KEY
+    });
     alert('Отклонено');
     loadClaims();
   } catch (e) {
