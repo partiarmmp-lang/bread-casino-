@@ -193,7 +193,7 @@ def create_xrocket_invoice(user_id, amount):
         if r.status_code < 400:
             inv = data.get("data") or data
             invoice_id = str(inv.get("id") or inv.get("invoiceId") or client_id)
-                        pay_url = _extract_pay_url(inv) or _extract_pay_url(data)
+            pay_url = _extract_pay_url(inv) or _extract_pay_url(data)
             if not pay_url:
                 links = inv.get("links") if isinstance(inv, dict) else None
                 if isinstance(links, dict):
