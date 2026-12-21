@@ -947,6 +947,62 @@ def mines_cashout():
 
 # ---------- WHEEL daily limit ----------
 # (замени тело api_wheel — см. ниже)
+# ---------- LOTTERY ----------
+LOTTERY_DAY = {}
+
+def _lottery_winning():
+    day = time.strftime("%Y-%m-%d")
+    if day not in LOTTERY_DAY:
+        nums = list(range(1, 26))
+        random.shuffle(nums)
+        LOTTERY_DAY[day] = sorted(nums[:5])
+    return LOTTERY_DAY[day]
+
+@app.route("/api/lottery/buy", methods=["POST", "OPTIONS"])
+def lottery_buy():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    user_id = data.get("user_id")
+    count = int(data.get("count", 1) or 1)
+    if not user_id:
+        return jsonify({"error": "No user ID"}), 400
+    if count < 1:
+        count = 1
+    if count > 20:
+        count = 20
+    cost = 0.5 * count
+    if not run_async(try_deduct_balance(user_id, cost)):
+        return jsonify({"error": "Недостаточно средств"}), 400
+    winning = _lottery_winning()
+    tickets = []
+    total_win = 0.0
+    payouts = {5: 10000, 4: 50, 3: 5, 2: 1.5}
+    for _ in range(count):
+        pool = list(range(1, 26))
+        random.shuffle(pool)
+        numbers = sorted(pool[:5])
+        matched = len(set(numbers) & set(winning))
+        mult = payouts.get(matched, 0)
+        win = round(0.5 * mult, 4)
+        total_win += win
+        tickets.append({"numbers": numbers, "matched": matched, "win": win})
+    if total_win > 0:
+        run_async(update_balance(user_id, total_win))
+    bal = run_async(get_balance(user_id))
+    bonus = 0.0
+    try:
+        bonus = run_async(get_bonus_balance(user_id))
+    except Exception:
+        pass
+    return jsonify({
+        "success": True,
+        "winning": winning,
+        "tickets": tickets,
+        "total_win": total_win,
+        "real": bal,
+        "bonus": bonus,
+    })
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
