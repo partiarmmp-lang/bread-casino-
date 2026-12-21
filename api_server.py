@@ -15,7 +15,18 @@ from database import (
     update_balance,
     try_deduct_balance,
     log_tx,get_wheel_info, 
-    mark_wheel_spin
+    mark_wheel_spin, 
+    get_referral_count, 
+    get_referral_earnings, 
+    set_referrer_full,
+    create_check, 
+    claim_check, 
+    create_promo, 
+    activate_promo,
+    try_deduct_balance, 
+    add_ref_earning, 
+    get_referrers_chain, 
+    add_loss
 )
 
 app = Flask(__name__)
@@ -1003,6 +1014,114 @@ def lottery_buy():
         "real": bal,
         "bonus": bonus,
     })
+# ---------- CHECKS / PROMO / REF ----------
+SITE_BASE = "https://partiarmmp-lang.github.io/bread-casino-"
+
+@app.route("/api/ref/info", methods=["GET", "OPTIONS"])
+def api_ref_info():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    user_id = request.args.get("user_id")
+    if not user_id:
+        return jsonify({"error": "No user ID"}), 400
+    try:
+        run_async(init_db())
+        cnt = run_async(get_referral_count(user_id))
+        earn = run_async(get_referral_earnings(user_id))
+        link = SITE_BASE + "/index.html?ref=" + str(user_id)
+        return jsonify({
+            "success": True,
+            "referrals": cnt,
+            "earnings": earn,
+            "link": link,
+            "percents": {"lvl1": 10, "lvl2": 3, "lvl3": 1},
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/ref/bind", methods=["POST", "OPTIONS"])
+def api_ref_bind():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    user_id = data.get("user_id")
+    ref = data.get("ref")
+    if not user_id or not ref:
+        return jsonify({"error": "user_id and ref required"}), 400
+    if str(user_id) == str(ref):
+        return jsonify({"error": "self"}), 400
+    try:
+        ok = run_async(set_referrer_full(user_id, ref))
+        return jsonify({"success": bool(ok), "bound": bool(ok)})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/check/create", methods=["POST", "OPTIONS"])
+def api_check_create():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    user_id = data.get("user_id")
+    amount = float(data.get("amount", 0) or 0)
+    if not user_id or amount < 0.1:
+        return jsonify({"error": "min 0.1 USDT"}), 400
+    if not run_async(try_deduct_balance(user_id, amount)):
+        return jsonify({"error": "Недостаточно средств"}), 400
+    code = run_async(create_check(amount, user_id))
+    link = SITE_BASE + "/index.html?check=" + code
+    return jsonify({"success": True, "code": code, "link": link, "amount": amount})
+
+@app.route("/api/check/claim", methods=["POST", "OPTIONS"])
+def api_check_claim():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    user_id = data.get("user_id")
+    code = (data.get("code") or "").strip()
+    if not user_id or not code:
+        return jsonify({"error": "user_id and code required"}), 400
+    ok, msg, amount = run_async(claim_check(code, user_id))
+    if not ok:
+        return jsonify({"error": msg}), 400
+    return jsonify({"success": True, "amount": amount, "balance": run_async(get_balance(user_id))})
+
+@app.route("/api/promo/create", methods=["POST", "OPTIONS"])
+def api_promo_create():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    user_id = data.get("user_id")
+    amount = float(data.get("amount", 0) or 0)
+    max_uses = int(data.get("max_uses", 1) or 1)
+    code = (data.get("code") or "").strip().upper()
+    if not user_id or amount < 0.1 or max_uses < 1:
+        return jsonify({"error": "bad params"}), 400
+    if max_uses > 50:
+        max_uses = 50
+    total = amount * max_uses
+    if not run_async(try_deduct_balance(user_id, total)):
+        return jsonify({"error": "Недостаточно средств на все активации"}), 400
+    if not code:
+        code = "P" + uuid.uuid4().hex[:8].upper()
+    ok = run_async(create_promo(code, amount, max_uses, user_id))
+    if not ok:
+        run_async(update_balance(user_id, total))
+        return jsonify({"error": "code exists"}), 400
+    return jsonify({"success": True, "code": code, "amount": amount, "max_uses": max_uses, "spent": total})
+
+@app.route("/api/promo/activate", methods=["POST", "OPTIONS"])
+def api_promo_activate():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    user_id = data.get("user_id")
+    code = (data.get("code") or "").strip()
+    if not user_id or not code:
+        return jsonify({"error": "user_id and code required"}), 400
+    ok, msg, amount = run_async(activate_promo(code, user_id))
+    if not ok:
+        return jsonify({"error": msg}), 400
+    return jsonify({"success": True, "amount": amount, "balance": run_async(get_balance(user_id))})
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
