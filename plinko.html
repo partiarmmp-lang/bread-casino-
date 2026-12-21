@@ -88,7 +88,21 @@
 
             try {
                 // Запрос к серверу
-                const res = await API.playPlinko(amount);
+                                const uid = (window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user && Telegram.WebApp.initDataUnsafe.user.id) || localStorage.getItem('tg_user_id') || localStorage.getItem('user_id');
+                const r = await fetch('https://bread-casino-14.onrender.com/api/play', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ user_id: uid, bet: amount })
+                });
+                const res = await r.json();
+                const uid = (window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user && Telegram.WebApp.initDataUnsafe.user.id) || localStorage.getItem('tg_user_id') || localStorage.getItem('user_id');
+                const r = await fetch('https://bread-casino-14.onrender.com/api/play', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ user_id: uid, bet: amount })
+                });
+                const res = await r.json();
+                if (!r.ok || res.error) throw new Error(res.error || 'Ошибка Plinko');
                 
                 // Анимация падения
                 let posX = 50;
