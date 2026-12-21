@@ -14,7 +14,8 @@ from database import (
     get_bonus_balance,
     update_balance,
     try_deduct_balance,
-    log_tx,
+    log_tx,get_wheel_info, 
+    mark_wheel_spin
 )
 
 app = Flask(__name__)
@@ -641,6 +642,9 @@ def api_wheel():
         return jsonify({"error": "No user ID"}), 400
     try:
         run_async(init_db())
+        can, last, total = run_async(get_wheel_info(user_id))
+        if not can:
+            return jsonify({"error": "Уже крутили сегодня", "next_in": "24h"}), 400
         weights = [30, 25, 20, 15, 5, 3, 1, 1]
         win_index = random.choices(list(range(8)), weights=weights, k=1)[0]
         payouts = [0.0, 0.01, 0.05, 0.10, 0.0, 0.50, 0.0, 1.00]
@@ -865,6 +869,83 @@ def api_blackjack():
     if payout > 0:
         run_async(update_balance(user_id, payout))
     return jsonify({"success": True, "player": player, "dealer": dealer, "player_total": pt, "dealer_total": dt, "result": result, "payout": payout, "balance": run_async(get_balance(user_id))})
+# ---------- MINES ----------
+MINES_GAMES = {}
+
+@app.route("/api/mines/start", methods=["POST", "OPTIONS"])
+def mines_start():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    user_id = data.get("user_id")
+    bet = float(data.get("bet", 0.1) or 0.1)
+    mines = int(data.get("mines", 3) or 3)
+    if not user_id:
+        return jsonify({"error": "No user ID"}), 400
+    if bet < 0.05:
+        return jsonify({"error": "Min bet 0.05"}), 400
+    if mines not in (2, 3, 5, 7):
+        mines = 3
+    if not run_async(try_deduct_balance(user_id, bet)):
+        return jsonify({"error": "Недостаточно средств"}), 400
+    cells = list(range(25))
+    random.shuffle(cells)
+    bombs = set(cells[:mines])
+    MINES_GAMES[str(user_id)] = {
+        "bet": bet, "mines": mines, "bombs": list(bombs),
+        "opened": [], "mult": 1.0, "active": True,
+    }
+    bal = run_async(get_balance(user_id))
+    bonus = 0.0
+    try:
+        bonus = run_async(get_bonus_balance(user_id))
+    except Exception:
+        pass
+    return jsonify({"success": True, "real": bal, "bonus": bonus})
+
+@app.route("/api/mines/open", methods=["POST", "OPTIONS"])
+def mines_open():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    user_id = str(data.get("user_id") or "")
+    cell = int(data.get("cell", -1))
+    g = MINES_GAMES.get(user_id)
+    if not g or not g.get("active"):
+        return jsonify({"error": "no game"}), 400
+    if cell in g["opened"]:
+        return jsonify({"error": "already"}), 400
+    if cell in g["bombs"]:
+        g["active"] = False
+        return jsonify({"bomb": True, "win": 0, "mult": 0})
+    g["opened"].append(cell)
+    safe_left = 25 - g["mines"] - len(g["opened"])
+    g["mult"] = round(1.0 + len(g["opened"]) * (0.15 + g["mines"] * 0.05), 2)
+    win = round(g["bet"] * g["mult"], 4)
+    return jsonify({"bomb": False, "mult": g["mult"], "win": win, "safe_left": safe_left})
+
+@app.route("/api/mines/cashout", methods=["POST", "OPTIONS"])
+def mines_cashout():
+    if request.method == "OPTIONS":
+        return ("", 200)
+    data = request.json or {}
+    user_id = str(data.get("user_id") or "")
+    g = MINES_GAMES.get(user_id)
+    if not g or not g.get("active") or not g.get("opened"):
+        return jsonify({"error": "no game"}), 400
+    win = round(g["bet"] * g["mult"], 4)
+    g["active"] = False
+    run_async(update_balance(user_id, win))
+    bal = run_async(get_balance(user_id))
+    bonus = 0.0
+    try:
+        bonus = run_async(get_bonus_balance(user_id))
+    except Exception:
+        pass
+    return jsonify({"success": True, "win": win, "real": bal, "bonus": bonus})
+
+# ---------- WHEEL daily limit ----------
+# (замени тело api_wheel — см. ниже)
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
